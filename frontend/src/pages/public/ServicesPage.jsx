@@ -14,6 +14,9 @@ import {
   Shield,
   Wrench,
   Lightbulb,
+  GraduationCap,
+  Target,
+  BookOpen,
 } from 'lucide-react';
 
 const ServicesPage = () => {
@@ -21,80 +24,160 @@ const ServicesPage = () => {
     {
       id: '01',
       icon: Droplets,
-      title: 'Gestion des eaux',
-      description: 'Notre équipe est spécialisée dans la gestion et la supervision de projets d\'hydrologie et d\'hydraulique, garantissant des solutions efficaces et durables aux défis liés à l\'eau dans les environnements urbains. Nous nous engageons à fournir des résultats de haute qualité qui répondent aux exigences uniques de chaque projet.',
+      title: 'Gestion intégrée des eaux',
+      description: 'Nous intervenons sur l\'ensemble du cycle de l\'eau en milieu urbain, de la planification à l\'optimisation des réseaux existants.',
       details: [
-        'Distribution, assainissement et drainage',
-        'Gestion des eaux pluviales',
+        'Modélisation hydraulique des réseaux de drainage et de gestion des eaux (PCSWMM / HECRAS)',
+        'Gestion des eaux pluviales et contrôle des débits',
         'Réseaux d\'aqueduc et d\'égouts',
-        'Solutions vertes et infrastructures naturelles',
+        'Études de capacité résiduelle',
+        'Intégration d\'infrastructures vertes',
+        'Stratégies de compensation et optimisation à l\'échelle des bassins versants',
       ],
       approaches: [
-        { title: 'Cadre préventif', desc: 'Anticiper pour mieux protéger – planification stratégique de la gestion pluviale.' },
-        { title: 'Cadre curatif', desc: 'Intervenir après les sinistres – rapports techniques et solutions durables.' },
-        { title: 'Cadre spécifique', desc: 'Innover et adapter – recherche appliquée et formation des gestionnaires.' },
+        { title: 'Approche préventive', desc: 'Anticiper pour mieux protéger – planification stratégique, diagnostics techniques et plans d\'action visant à anticiper les risques.' },
+        { title: 'Approche curative', desc: 'Intervenir après les sinistres – analyse post-sinistre, rapports techniques, évaluation des défaillances et recommandations correctives durables.' },
+        { title: 'Approche spécifique et innovante', desc: 'Innover et adapter – recherche appliquée, développement méthodologique et formation spécialisée.' },
       ],
     },
     {
       id: '02',
       icon: Building2,
-      title: 'Gestion des actifs',
-      description: 'Nous développons des solutions sur mesure en gestion d\'actifs municipaux et institutionnels. L\'expertise de la firme permet la mise en place de systèmes de gestion intégrée et la formation des intervenants pour assurer la pérennité et l\'efficacité des infrastructures.',
+      title: 'Gestion et valorisation des actifs municipaux',
+      description: 'Nous accompagnons les organisations dans l\'optimisation et la pérennisation de leurs infrastructures.',
       details: [
-        'Systèmes de gestion intégrée',
-        'Formation des intervenants',
-        'Pérennité des infrastructures',
-        'Efficacité opérationnelle',
+        'Développement de systèmes de gestion intégrée',
+        'Analyse de performance des réseaux',
+        'Priorisation des interventions',
+        'Formation des équipes techniques',
+        'Outils d\'aide à la décision',
       ],
+      objective: 'Maximiser la durée de vie des actifs tout en optimisant les investissements publics.',
     },
     {
       id: '03',
       icon: Route,
-      title: 'Conception et gestion durable des infrastructures',
-      description: 'Nous nous spécialisons dans la conception et la gestion durable du drainage des infrastructures routières et ferroviaires, avec pour objectif de prévenir les inondations, protéger les chaussées et assurer leur longévité.',
+      title: 'Conception durable des infrastructures de transport',
+      description: 'Nous concevons des solutions de drainage et de gestion hydraulique adaptées aux infrastructures routières et ferroviaires.',
       details: [
-        'Drainage des routes et autoroutes',
-        'Infrastructures ferroviaires',
-        'Prévention des inondations',
+        'Drainage durable des routes et autoroutes',
+        'Gestion hydraulique des plateformes ferroviaires',
+        'Prévention des inondations et érosion',
         'Protection et longévité des chaussées',
       ],
+      objective: 'Améliorer la performance hydraulique et la résilience des ouvrages.',
     },
     {
       id: '04',
       icon: Trees,
-      title: 'Aménagement paysager',
-      description: 'Portée par une vision contemporaine de l\'espace, la firme valorise les qualités et le potentiel de chaque lieu pour concevoir des environnements extérieurs esthétiques, fonctionnels et durables. Chaque projet vise à améliorer la qualité de vie des usagers.',
+      title: 'Aménagement et infrastructures vertes',
+      description: 'Nous intégrons les solutions fondées sur la nature dans la planification urbaine.',
       details: [
-        'Vision contemporaine de l\'espace',
-        'Environnements esthétiques et fonctionnels',
-        'Approche respectueuse de la nature',
-        'Amélioration de la qualité de vie',
+        'Bassins de biorétention',
+        'Aménagement paysager écologique',
+        'Systèmes d\'infiltration et de rétention',
+        'Valorisation des espaces urbains',
       ],
+      objective: 'Favoriser des environnements fonctionnels, esthétiques et adaptés aux enjeux climatiques.',
     },
     {
       id: '05',
       icon: FileText,
-      title: 'Normes, règlements et guides techniques',
-      description: 'Nous élaborons des normes, règlements et guides techniques pour une gestion durable des réseaux d\'eau potable, d\'eaux usées et pluviales. Notre expertise permet d\'adapter les infrastructures aux enjeux climatiques.',
+      title: 'Normes, cadres réglementaires et guides techniques',
+      description: 'Nous contribuons à l\'élaboration et à l\'application de normes encadrant la gestion durable des réseaux municipaux.',
       details: [
-        'Lignes directrices adaptées',
-        'Résilience face aux événements extrêmes',
-        'Optimisation de la gestion de l\'eau',
+        'Lignes directrices techniques',
+        'Adaptation et résilience face aux événements climatiques extrêmes',
         'Conformité réglementaire',
+        'Optimisation des cadres de gestion de l\'eau',
       ],
+      objective: 'Aider les organisations à structurer des pratiques robustes et adaptées aux réalités territoriales.',
     },
     {
       id: '06',
       icon: FolderKanban,
       title: 'Gestion de projet',
-      description: 'PEY accompagne les organisations dans la mise en place de systèmes de gestion de projet intégrés et efficaces. Grâce à son expertise, la firme forme les intervenants, structure les processus et assure un encadrement rigoureux.',
+      description: 'Nous assurons un encadrement rigoureux des mandats, de la planification à la livraison.',
       details: [
-        'Systèmes de gestion intégrés',
-        'Formation des intervenants',
         'Structuration des processus',
-        'Encadrement rigoureux',
+        'Coordination multidisciplinaire',
+        'Contrôle qualité',
+        'Suivi technique et réglementaire',
+      ],
+      objective: 'Efficacité, transparence et performance.',
+    },
+  ];
+
+  const formations = [
+    {
+      title: 'Règlement 20-030 – Ville de Montréal',
+      description: 'Formation offerte notamment en collaboration avec Genium360. Ce webinaire interactif, animé par l\'ingénieur civil Bérenger Ypou, permet de :',
+      points: [
+        'Comprendre les exigences du Règlement 20-030',
+        'Maîtriser les notions liées aux branchements et à la gestion des eaux pluviales',
+        'Interpréter les obligations en matière de plan directeur',
+        'Appliquer concrètement les exigences réglementaires aux projets municipaux et privés',
       ],
     },
+    {
+      title: 'Modélisation des systèmes de gestion des eaux pluviales',
+      description: 'Formation spécialisée portant sur :',
+      points: [
+        'La modélisation des ouvrages de gestion des eaux de pluie',
+        'L\'analyse des débits admissibles et des volumes de rétention',
+        'L\'application du Règlement 20-030 à l\'échelle des bassins versants',
+        'La validation des scénarios de conformité',
+      ],
+    },
+    {
+      title: 'Formation PCSWMM – Niveau 1 Fondamentaux',
+      description: 'Introduction à la modélisation hydrologique :',
+      points: [
+        'Introduction à la modélisation hydrologique',
+        'Paramétrage des bassins versants',
+        'Simulation des réseaux d\'égouts',
+        'Analyse des résultats et interprétation',
+      ],
+    },
+    {
+      title: 'Formation PCSWMM – Niveau 2 Approfondissement',
+      description: 'Formation avancée sur les techniques de modélisation :',
+      points: [
+        'Calibration et validation des modèles',
+        'Analyse des capacités résiduelles',
+        'Simulation d\'événements pluvieux extrêmes',
+        'Stratégies d\'optimisation des réseaux',
+      ],
+    },
+    {
+      title: 'Modélisation avancée avec PCSWMM',
+      description: 'Formation destinée aux professionnels expérimentés :',
+      points: [
+        'Programmation des règles de contrôle',
+        'Modélisation des LID (Low Impact Development)',
+        'Intégration des systèmes de pompage',
+        'Analyse des intercepteurs',
+        'Optimisation dynamique des réseaux complexes',
+      ],
+    },
+    {
+      title: 'Perspectives et défis en gestion durable des eaux pluviales',
+      description: 'Formation stratégique portant sur :',
+      points: [
+        'Les enjeux climatiques et l\'intensification des pluies',
+        'L\'évolution des cadres réglementaires',
+        'Les stratégies de compensation sectorielle',
+        'L\'intégration des infrastructures vertes',
+        'Les approches innovantes en planification urbaine',
+      ],
+    },
+  ];
+
+  const publicCible = [
+    'Ingénieurs civils et hydrauliques',
+    'Architectes et urbanistes',
+    'Gestionnaires municipaux',
+    'Professionnels impliqués dans des projets d\'infrastructures publiques et privées',
   ];
 
   return (
@@ -103,12 +186,12 @@ const ServicesPage = () => {
       <section className="bg-[#1D1D1B] py-20 lg:py-24">
         <div className="container-app">
           <div className="max-w-3xl">
-            <p className="text-[#FFD537] font-semibold mb-4 animate-fadeIn">PLURIDISCIPLINAIRES</p>
+            <p className="text-[#FFD537] font-semibold mb-4 animate-fadeIn">EXPERTISE PLURIDISCIPLINAIRE</p>
             <h1 className="font-heading text-4xl sm:text-5xl font-bold text-white mb-6 animate-fadeIn">
-              Notre expertise
+              Une expertise spécialisée au service des infrastructures urbaines
             </h1>
             <p className="text-xl text-white/70 leading-relaxed animate-fadeIn animation-delay-100">
-              Chez PEY Consultants, nous mettons à profit une expertise diversifiée dans le domaine de l'ingénierie, avec un savoir-faire reconnu en hydrologie et en hydraulique urbaine, en gestion de l'eau, ainsi qu'en conception d'infrastructures municipales.
+              PEY Consultants met à profit une expertise technique pointue en ingénierie municipale, avec une spécialisation reconnue en hydrologie urbaine, modélisation hydraulique et gestion intégrée de l'eau.
             </p>
           </div>
         </div>
@@ -121,7 +204,7 @@ const ServicesPage = () => {
       >
         <div className="container-app">
           <p className="text-center text-[#1D1D1B] text-lg font-medium max-w-3xl mx-auto">
-            Notre champ d'intervention s'étend à plusieurs secteurs clés, toujours avec une approche durable, innovante et adaptée aux besoins des collectivités.
+            Notre approche combine analyse scientifique, planification stratégique et conception durable afin d'optimiser la performance des infrastructures et de renforcer la résilience des collectivités.
           </p>
         </div>
       </section>
@@ -129,7 +212,7 @@ const ServicesPage = () => {
       {/* Services List */}
       <section className="section-padding bg-white">
         <div className="container-app">
-          <div className="space-y-16">
+          <div className="space-y-20">
             {services.map((service, index) => (
               <div 
                 key={service.id}
@@ -155,9 +238,9 @@ const ServicesPage = () => {
 
                   <ul className="space-y-3 mb-6">
                     {service.details.map((detail, idx) => (
-                      <li key={idx} className="flex items-center gap-3">
+                      <li key={idx} className="flex items-start gap-3">
                         <div 
-                          className="w-6 h-6 rounded-full flex items-center justify-center flex-shrink-0"
+                          className="w-6 h-6 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5"
                           style={{ background: 'linear-gradient(135deg, rgba(255,213,55,0.2) 0%, rgba(249,180,56,0.2) 100%)' }}
                         >
                           <CheckCircle className="w-4 h-4 text-[#F9B438]" />
@@ -167,8 +250,17 @@ const ServicesPage = () => {
                     ))}
                   </ul>
 
+                  {service.objective && (
+                    <div className="p-4 bg-neutral-50 rounded-lg border-l-4 border-[#F9B438]">
+                      <p className="text-neutral-700">
+                        <strong>Notre objectif :</strong> {service.objective}
+                      </p>
+                    </div>
+                  )}
+
                   {service.approaches && (
-                    <div className="space-y-3">
+                    <div className="space-y-3 mt-6">
+                      <p className="font-semibold text-[#1D1D1B] mb-3">Nos cadres d'intervention</p>
                       {service.approaches.map((approach, idx) => (
                         <div key={idx} className="p-4 bg-neutral-50 rounded-lg">
                           <p className="font-semibold text-[#1D1D1B] mb-1">{approach.title}</p>
@@ -192,7 +284,7 @@ const ServicesPage = () => {
         </div>
       </section>
 
-      {/* Water Management Deep Dive */}
+      {/* Water Management Deep Dive - FOCUS */}
       <section className="section-padding bg-neutral-50">
         <div className="container-app">
           <div className="text-center mb-12">
@@ -201,52 +293,64 @@ const ServicesPage = () => {
               Gestion des eaux de ruissellement
             </h2>
             <p className="text-neutral-600 max-w-3xl mx-auto">
-              Qu'il s'agisse de milieux urbains ou ruraux, nos interventions couvrent l'ensemble du cycle de l'eau : distribution, assainissement, drainage et gestion des eaux pluviales.
+              La gestion des eaux de ruissellement constitue un pilier central de notre expertise. Qu'il s'agisse de milieux urbains ou ruraux, nos interventions couvrent l'ensemble du cycle de l'eau, incluant l'analyse hydrologique, la modélisation hydraulique, le drainage, l'assainissement et l'optimisation des réseaux.
             </p>
           </div>
 
-          <div className="grid md:grid-cols-3 gap-8">
+          <div className="grid md:grid-cols-3 gap-8 mb-12">
             <Card>
               <CardContent className="p-6">
                 <Shield className="w-10 h-10 text-[#F9B438] mb-4" />
-                <h3 className="font-heading font-semibold text-lg mb-2 text-[#1D1D1B]">Cadre préventif</h3>
-                <p className="text-neutral-600 text-sm">
-                  Anticiper pour mieux protéger. Planification stratégique, diagnostics techniques et plans d'actions concrets.
-                </p>
+                <h3 className="font-heading font-semibold text-lg mb-2 text-[#1D1D1B]">Approche préventive</h3>
+                <p className="text-neutral-600 text-sm font-medium mb-2">Anticiper pour mieux protéger.</p>
+                <ul className="text-neutral-600 text-sm space-y-1">
+                  <li>• Planification stratégique à l'échelle des bassins versants</li>
+                  <li>• Diagnostics hydrologiques et hydrauliques</li>
+                  <li>• Modélisation des scénarios de pluie de conception</li>
+                  <li>• Plans d'action et stratégies de mitigation</li>
+                </ul>
               </CardContent>
             </Card>
             <Card>
               <CardContent className="p-6">
                 <Wrench className="w-10 h-10 text-[#F9B438] mb-4" />
-                <h3 className="font-heading font-semibold text-lg mb-2 text-[#1D1D1B]">Cadre curatif</h3>
-                <p className="text-neutral-600 text-sm">
-                  Intervenir après les sinistres. Rapports techniques, analyse des zones sinistrées et solutions durables.
-                </p>
+                <h3 className="font-heading font-semibold text-lg mb-2 text-[#1D1D1B]">Approche curative</h3>
+                <p className="text-neutral-600 text-sm font-medium mb-2">Intervenir avec rigueur après les sinistres.</p>
+                <ul className="text-neutral-600 text-sm space-y-1">
+                  <li>• Rapports techniques post-événement</li>
+                  <li>• Analyse des zones sinistrées et des défaillances</li>
+                  <li>• Évaluation des capacités résiduelles</li>
+                  <li>• Recommandations correctives durables</li>
+                </ul>
               </CardContent>
             </Card>
             <Card>
               <CardContent className="p-6">
                 <Lightbulb className="w-10 h-10 text-[#F9B438] mb-4" />
-                <h3 className="font-heading font-semibold text-lg mb-2 text-[#1D1D1B]">Cadre spécifique</h3>
-                <p className="text-neutral-600 text-sm">
-                  Innover et adapter. Recherche appliquée avec Polytechnique Montréal et formation des gestionnaires.
-                </p>
+                <h3 className="font-heading font-semibold text-lg mb-2 text-[#1D1D1B]">Approche innovante</h3>
+                <p className="text-neutral-600 text-sm font-medium mb-2">Innover pour mieux s'adapter.</p>
+                <ul className="text-neutral-600 text-sm space-y-1">
+                  <li>• Recherche appliquée et développement méthodologique</li>
+                  <li>• Collaboration académique et technique</li>
+                  <li>• Formation des gestionnaires et professionnels</li>
+                  <li>• Intégration de solutions fondées sur la nature</li>
+                </ul>
               </CardContent>
             </Card>
           </div>
 
-          <div className="mt-12 p-8 bg-white rounded-xl shadow-lg">
+          <div className="p-8 bg-white rounded-xl shadow-lg">
             <div className="flex items-start gap-4">
               <div 
                 className="w-12 h-12 rounded-full flex items-center justify-center flex-shrink-0"
                 style={{ background: 'linear-gradient(135deg, #FFD537 0%, #F9B438 100%)' }}
               >
-                <Droplets className="w-6 h-6 text-[#1D1D1B]" />
+                <Target className="w-6 h-6 text-[#1D1D1B]" />
               </div>
               <div>
                 <h3 className="font-heading font-semibold text-xl mb-2 text-[#1D1D1B]">Notre objectif</h3>
                 <p className="text-neutral-600">
-                  Accompagner nos clients vers une gestion intégrée, durable et résiliente des ressources en eau, adaptée aux enjeux climatiques actuels et aux besoins des collectivités de demain.
+                  Accompagner nos clients vers une gestion intégrée, structurée et résiliente des ressources en eau. Nous développons des solutions adaptées aux enjeux climatiques actuels, aux exigences réglementaires et aux réalités territoriales, afin de soutenir des collectivités plus sécuritaires et durables.
                 </p>
               </div>
             </div>
@@ -257,20 +361,68 @@ const ServicesPage = () => {
       {/* Formations Section */}
       <section className="section-padding bg-white">
         <div className="container-app">
-          <div className="grid lg:grid-cols-2 gap-12 items-center">
+          <div className="text-center mb-12">
+            <p className="text-[#F9B438] font-semibold mb-2">FORMATIONS</p>
+            <h2 className="font-heading text-3xl font-bold text-[#1D1D1B] mb-4">
+              Développer les compétences en gestion durable des eaux
+            </h2>
+            <p className="text-neutral-600 max-w-3xl mx-auto">
+              PEY Consultants contribue activement au transfert de connaissances et au perfectionnement des professionnels œuvrant dans le domaine de l'ingénierie municipale et de la gestion des eaux pluviales. Nos formations s'appuient sur une expertise terrain approfondie, une maîtrise des cadres réglementaires et une pratique avancée de la modélisation hydrologique et hydraulique.
+            </p>
+          </div>
+
+          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6 mb-12">
+            {formations.map((formation, index) => (
+              <Card key={index} className="h-full">
+                <CardContent className="p-6">
+                  <div 
+                    className="w-12 h-12 rounded-xl flex items-center justify-center mb-4"
+                    style={{ background: 'linear-gradient(135deg, rgba(255,213,55,0.15) 0%, rgba(249,180,56,0.15) 100%)' }}
+                  >
+                    <GraduationCap className="w-6 h-6 text-[#F9B438]" />
+                  </div>
+                  <h3 className="font-heading font-semibold text-lg mb-2 text-[#1D1D1B]">{formation.title}</h3>
+                  <p className="text-neutral-600 text-sm mb-3">{formation.description}</p>
+                  <ul className="text-neutral-600 text-sm space-y-1">
+                    {formation.points.map((point, idx) => (
+                      <li key={idx} className="flex items-start gap-2">
+                        <span className="text-[#F9B438]">•</span>
+                        <span>{point}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+
+          {/* Public cible */}
+          <div className="grid lg:grid-cols-2 gap-8 items-center">
+            <Card className="p-8">
+              <div 
+                className="w-16 h-16 rounded-xl flex items-center justify-center mb-6"
+                style={{ background: 'linear-gradient(135deg, rgba(255,213,55,0.15) 0%, rgba(249,180,56,0.15) 100%)' }}
+              >
+                <BookOpen className="w-8 h-8 text-[#F9B438]" />
+              </div>
+              <h3 className="font-heading text-xl font-semibold text-[#1D1D1B] mb-4">Public cible</h3>
+              <p className="text-neutral-600 mb-4">Nos formations s'adressent aux :</p>
+              <ul className="space-y-2">
+                {publicCible.map((item, index) => (
+                  <li key={index} className="flex items-center gap-3">
+                    <div 
+                      className="w-2 h-2 rounded-full"
+                      style={{ background: 'linear-gradient(135deg, #FFD537 0%, #F9B438 100%)' }}
+                    />
+                    <span className="text-neutral-700">{item}</span>
+                  </li>
+                ))}
+              </ul>
+            </Card>
             <div>
-              <p className="text-[#F9B438] font-semibold mb-2">FORMATIONS</p>
-              <h2 className="font-heading text-3xl font-bold text-[#1D1D1B] mb-6">
-                Développez vos compétences
-              </h2>
+              <h3 className="font-heading text-xl font-semibold text-[#1D1D1B] mb-4">Notre engagement en formation</h3>
               <p className="text-neutral-600 leading-relaxed mb-6">
-                Découvrez la formation en ligne de Genium360 sur le Règlement 20-030 de la Ville de Montréal, axée sur les branchements, la gestion des eaux pluviales et le plan directeur.
-              </p>
-              <p className="text-neutral-600 leading-relaxed mb-6">
-                Ce webinaire interactif, animé par l'ingénieur civil Bérenger Ypou, offre une compréhension approfondie des exigences réglementaires, des outils disponibles et des applications pratiques pour les professionnels du domaine.
-              </p>
-              <p className="text-neutral-600 leading-relaxed mb-8">
-                Il s'adresse aux ingénieurs, architectes, urbanistes et gestionnaires impliqués dans des projets municipaux ou privés.
+                Nous croyons que le développement des compétences est essentiel pour assurer une gestion durable, rigoureuse et conforme des infrastructures hydrauliques. À travers ces formations, PEY Consultants partage une expertise appliquée, structurée et directement transférable aux réalités professionnelles.
               </p>
               <a 
                 href="https://www.genium360.ca/fr-ca/formation/formation-en-ligne-webinaire/reglement-20-030-de-la-ville-de-montreal-volet-branchements-gestion-des-eaux-pluviales-plan-directeur-assujettissements-exigences-et-applications/S99397"
@@ -278,24 +430,11 @@ const ServicesPage = () => {
                 rel="noopener noreferrer"
               >
                 <Button variant="outline">
-                  En savoir plus sur la formation
+                  En savoir plus sur nos formations
                   <ArrowRight className="w-4 h-4 ml-2" />
                 </Button>
               </a>
             </div>
-            <Card className="p-8 text-center">
-              <FileText className="w-20 h-20 text-[#F9B438] mx-auto mb-6" />
-              <h3 className="font-heading text-xl font-semibold text-[#1D1D1B] mb-2">
-                Règlement 20-030
-              </h3>
-              <p className="text-neutral-600 mb-4">Ville de Montréal</p>
-              <div 
-                className="inline-block px-4 py-2 rounded-full text-sm font-semibold text-[#1D1D1B]"
-                style={{ background: 'linear-gradient(135deg, rgba(255,213,55,0.2) 0%, rgba(249,180,56,0.2) 100%)' }}
-              >
-                Formation disponible
-              </div>
-            </Card>
           </div>
         </div>
       </section>

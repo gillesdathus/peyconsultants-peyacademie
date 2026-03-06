@@ -9,7 +9,9 @@ import {
   ArrowRight,
   CheckCircle,
   Target,
-  Shield,
+  Droplets,
+  Compass,
+  Heart,
 } from 'lucide-react';
 
 const AboutPage = () => {
@@ -17,18 +19,39 @@ const AboutPage = () => {
     {
       icon: Leaf,
       title: 'Durabilité',
-      description: 'C\'est la pierre angulaire de notre mission. Cette valeur soutient notre vision à long terme et notre engagement environnemental car nous agissons pour une gestion durable des eaux, des infrastructures et de l\'aménagement du territoire.',
+      description: 'Nous intégrons systématiquement les principes de gestion durable de l\'eau et d\'adaptation climatique dans nos mandats. Chaque solution est pensée pour assurer performance et pérennité.',
     },
     {
       icon: Lightbulb,
-      title: 'Expertise technique',
-      description: 'La force de PEY réside dans la haute technicité de ses services. Nos compétences en hydrologie, infrastructures vertes, drainage urbain et gestion de projet nous permettent de résoudre des enjeux complexes.',
+      title: 'Excellence technique',
+      description: 'Notre force repose sur une expertise approfondie en hydraulique urbaine, modélisation et conception d\'infrastructures. La précision analytique et la validation scientifique sont au cœur de notre démarche.',
     },
     {
       icon: Users,
       title: 'Collaboration',
-      description: 'Étant un consortium pluridisciplinaire, la collaboration interprofessionnelle est au cœur de notre fonctionnement.',
+      description: 'Nous privilégions une approche collaborative, favorisant l\'échange entre experts, partenaires et clients. La complémentarité des compétences permet d\'atteindre des résultats structurants et durables.',
     },
+  ];
+
+  const philosophy = [
+    'Une vision globale du territoire',
+    'Une maîtrise des cadres réglementaires',
+    'Une culture de précision et de responsabilité',
+    'Une recherche constante d\'optimisation et d\'innovation',
+  ];
+
+  const convictionPoints = [
+    'Rigueur technique et analyse approfondie',
+    'Innovation et amélioration continue',
+    'Responsabilité environnementale',
+    'Vision à long terme',
+  ];
+
+  const parcoursItems = [
+    'La gestion des eaux pluviales et de ruissellement',
+    'Le drainage durable des infrastructures routières et ferroviaires',
+    'L\'intégration d\'infrastructures vertes',
+    'L\'évaluation et la valorisation des actifs municipaux',
   ];
 
   return (
@@ -39,16 +62,16 @@ const AboutPage = () => {
           <div className="max-w-3xl">
             <p className="text-[#FFD537] font-semibold mb-4 animate-fadeIn">NOTRE ADN</p>
             <h1 className="font-heading text-4xl sm:text-5xl font-bold text-white mb-6 animate-fadeIn">
-              À propos de nous
+              L'ingénierie hydraulique au cœur de notre identité
             </h1>
             <p className="text-xl text-white/70 leading-relaxed animate-fadeIn animation-delay-100">
-              Nous rassemblons une équipe multidisciplinaire d'experts engagés dans la mise en œuvre de solutions durables et adaptées aux réalités territoriales.
+              Chez PEY Consultants, notre ADN repose sur une conviction claire : la résilience des milieux urbains commence par une compréhension approfondie du comportement de l'eau.
             </p>
           </div>
         </div>
       </section>
 
-      {/* Introduction Section */}
+      {/* Qui nous sommes */}
       <section className="section-padding bg-white">
         <div className="container-app">
           <div className="grid lg:grid-cols-2 gap-12 items-center">
@@ -60,20 +83,98 @@ const AboutPage = () => {
               />
             </div>
             <div>
+              <p className="text-[#F9B438] font-semibold mb-2">QUI NOUS SOMMES</p>
+              <h2 className="font-heading text-3xl font-bold text-[#1D1D1B] mb-6">
+                Une expertise structurée au service de décisions éclairées
+              </h2>
               <p className="text-neutral-600 text-lg leading-relaxed mb-6">
-                Notre approche intégrée combine ingénierie, hydrologie urbaine, hydraulique, aménagement du territoire et innovation technologique.
+                PEY Consultants Inc. est une firme québécoise de génie-conseil qui accompagne les organisations publiques et privées dans la réalisation de projets structurants.
               </p>
               <p className="text-neutral-600 leading-relaxed mb-6">
-                Grâce à une rigueur scientifique éprouvée, à la modélisation avancée, à l'utilisation d'infrastructures vertes, à la planification stratégique et aux relevés par drone, nous proposons des solutions fiables, évolutives et parfaitement alignées sur les enjeux d'adaptation aux changements climatiques.
+                Au-delà de la conception technique, nous intervenons comme partenaire stratégique, en apportant une compréhension approfondie des enjeux territoriaux, réglementaires et climatiques qui influencent la performance des infrastructures.
               </p>
-              <div 
-                className="p-6 rounded-xl"
-                style={{ background: 'linear-gradient(135deg, rgba(255,213,55,0.1) 0%, rgba(249,180,56,0.1) 100%)' }}
-              >
-                <p className="text-[#1D1D1B] font-medium italic">
-                  « Chez PEY Consultants, nous sommes convaincus qu'un environnement urbain résilient repose sur une gestion responsable, durable et innovante de l'eau. »
+              <p className="text-neutral-600 leading-relaxed">
+                Notre approche repose sur l'analyse rigoureuse des données, une méthodologie éprouvée et une capacité à traduire la complexité technique en solutions concrètes, durables et adaptées aux réalités locales.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Notre philosophie */}
+      <section className="section-padding bg-neutral-50">
+        <div className="container-app">
+          <div className="grid lg:grid-cols-2 gap-12 items-center">
+            <div>
+              <p className="text-[#F9B438] font-semibold mb-2">NOTRE PHILOSOPHIE</p>
+              <h2 className="font-heading text-3xl font-bold text-[#1D1D1B] mb-6">
+                Une infrastructure bien conçue est une infrastructure pensée à long terme
+              </h2>
+              <p className="text-neutral-600 leading-relaxed mb-8">
+                Chaque mandat est abordé avec rigueur et vision. Notre équipe multidisciplinaire conjugue expertise technique, rigueur scientifique et compréhension des besoins municipaux.
+              </p>
+              <ul className="space-y-4">
+                {philosophy.map((item, index) => (
+                  <li key={index} className="flex items-center gap-3">
+                    <div 
+                      className="w-6 h-6 rounded-full flex items-center justify-center flex-shrink-0"
+                      style={{ background: 'linear-gradient(135deg, rgba(255,213,55,0.2) 0%, rgba(249,180,56,0.2) 100%)' }}
+                    >
+                      <CheckCircle className="w-4 h-4 text-[#F9B438]" />
+                    </div>
+                    <span className="text-neutral-700">{item}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <div>
+              <Card className="p-8">
+                <div 
+                  className="w-16 h-16 rounded-xl flex items-center justify-center mb-6"
+                  style={{ background: 'linear-gradient(135deg, rgba(255,213,55,0.15) 0%, rgba(249,180,56,0.15) 100%)' }}
+                >
+                  <Users className="w-8 h-8 text-[#F9B438]" />
+                </div>
+                <h3 className="font-heading text-xl font-semibold text-[#1D1D1B] mb-4">Une équipe engagée</h3>
+                <p className="text-neutral-600 leading-relaxed">
+                  Notre force repose sur une équipe multidisciplinaire qui conjugue expertise technique, rigueur scientifique et compréhension des besoins municipaux. Nous privilégions la collaboration, la transparence et la qualité des livrables, afin d'assurer à nos clients une prise de décision éclairée et sécurisée.
                 </p>
-              </div>
+              </Card>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Notre approche */}
+      <section 
+        className="py-16"
+        style={{ background: 'linear-gradient(135deg, rgba(255,213,55,0.1) 0%, rgba(249,180,56,0.1) 100%)' }}
+      >
+        <div className="container-app">
+          <div className="max-w-4xl mx-auto">
+            <p className="text-[#F9B438] font-semibold mb-2 text-center">NOTRE APPROCHE</p>
+            <h2 className="font-heading text-3xl font-bold text-[#1D1D1B] mb-8 text-center">
+              Une approche fondée sur la rigueur et l'innovation
+            </h2>
+            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {[
+                'Modélisation hydraulique avancée',
+                'Planification stratégique à l\'échelle des bassins versants',
+                'Intégration d\'infrastructures vertes et de solutions fondées sur la nature',
+                'Utilisation de relevés terrain et de technologies de captation par drone',
+                'Analyse scientifique structurée et documentée',
+                'Solutions fiables, évolutives et adaptées',
+              ].map((item, index) => (
+                <div key={index} className="flex items-start gap-3 bg-white p-4 rounded-lg shadow-sm">
+                  <div 
+                    className="w-6 h-6 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5"
+                    style={{ background: 'linear-gradient(135deg, #FFD537 0%, #F9B438 100%)' }}
+                  >
+                    <CheckCircle className="w-4 h-4 text-[#1D1D1B]" />
+                  </div>
+                  <span className="text-neutral-700 text-sm">{item}</span>
+                </div>
+              ))}
             </div>
           </div>
         </div>
@@ -90,11 +191,11 @@ const AboutPage = () => {
             <h2 className="font-heading text-3xl sm:text-4xl font-bold text-[#1D1D1B] mb-6">
               Notre mission
             </h2>
-            <p className="text-[#1D1D1B]/80 text-lg leading-relaxed mb-6">
-              Protéger l'environnement et renforcer la sécurité des collectivités en concevant des solutions de génie adaptées aux défis actuels, tout en préservant les ressources pour les générations à venir.
+            <p className="text-[#1D1D1B]/90 text-xl leading-relaxed mb-6">
+              Contribuer à la résilience des collectivités en concevant des solutions d'ingénierie performantes, durables et responsables.
             </p>
             <p className="text-[#1D1D1B]/80 leading-relaxed">
-              Chez PEY Consultants, nous façonnons l'ingénierie de demain au service des villes durables. Concevoir des solutions d'ingénierie innovantes et sur mesure, adaptées aux défis croissants des milieux urbains, de la gestion des eaux et des infrastructures vertes.
+              Chez PEY Consultants, nous développons des infrastructures adaptées aux réalités urbaines et climatiques actuelles, en assurant une gestion rigoureuse de l'eau et une optimisation durable des systèmes municipaux. Nous mettons notre expertise au service d'un aménagement réfléchi, sécuritaire et respectueux des ressources, afin de bâtir des milieux de vie durables pour les générations futures.
             </p>
           </div>
         </div>
@@ -105,22 +206,18 @@ const AboutPage = () => {
         <div className="container-app">
           <div className="grid lg:grid-cols-2 gap-12 items-center">
             <div>
-              <h2 className="font-heading text-3xl font-bold text-[#1D1D1B] mb-6 section-header">
-                Notre conviction
+              <p className="text-[#F9B438] font-semibold mb-2">NOTRE CONVICTION</p>
+              <h2 className="font-heading text-3xl font-bold text-[#1D1D1B] mb-6">
+                Chaque projet représente une opportunité d'améliorer durablement le territoire
               </h2>
-              <p className="text-neutral-600 text-lg leading-relaxed mb-6 mt-8">
-                Nous sommes animés par une conviction forte : chaque projet est une occasion de générer un impact positif et durable.
+              <p className="text-neutral-600 text-lg leading-relaxed mb-6">
+                Nous croyons qu'une infrastructure bien planifiée et scientifiquement validée permet de réduire les risques, d'optimiser les investissements publics et de renforcer la sécurité des collectivités.
               </p>
               <p className="text-neutral-600 leading-relaxed mb-8">
-                Grâce à une approche alliant expertise technique, créativité et responsabilité environnementale, nous accompagnons nos clients vers des transformations concrètes, résilientes et porteuses d'avenir.
+                Notre approche combine :
               </p>
-              <ul className="space-y-4">
-                {[
-                  'Impact positif et durable sur chaque projet',
-                  'Expertise technique et créativité combinées',
-                  'Responsabilité environnementale au cœur de nos actions',
-                  'Transformations concrètes et résilientes',
-                ].map((item, index) => (
+              <ul className="space-y-4 mb-8">
+                {convictionPoints.map((item, index) => (
                   <li key={index} className="flex items-center gap-3">
                     <div 
                       className="w-6 h-6 rounded-full flex items-center justify-center flex-shrink-0"
@@ -132,6 +229,9 @@ const AboutPage = () => {
                   </li>
                 ))}
               </ul>
+              <p className="text-neutral-600 leading-relaxed">
+                Nous accompagnons nos clients vers des décisions éclairées et des solutions résilientes, adaptées aux défis croissants des milieux urbains.
+              </p>
             </div>
             <div>
               <img
@@ -140,6 +240,22 @@ const AboutPage = () => {
                 className="rounded-xl shadow-2xl w-full object-cover h-[450px]"
               />
             </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Engagement Quote */}
+      <section className="py-16 bg-[#1D1D1B]">
+        <div className="container-app">
+          <div className="max-w-3xl mx-auto text-center">
+            <Heart className="w-12 h-12 text-[#FFD537] mx-auto mb-6" />
+            <blockquote className="text-xl sm:text-2xl text-white font-medium italic mb-6 leading-relaxed">
+              « Chez PEY Consultants, nous sommes convaincus qu'un environnement urbain résilient repose sur une gestion responsable, durable et innovante de l'eau. »
+            </blockquote>
+            <p className="text-[#FFD537] font-semibold">— NOTRE ENGAGEMENT</p>
+            <p className="text-white/60 mt-4">
+              Cette vision oriente chacune de nos décisions techniques et stratégiques.
+            </p>
           </div>
         </div>
       </section>
@@ -161,15 +277,10 @@ const AboutPage = () => {
                 Depuis 2020
               </h2>
               <p className="text-neutral-600 leading-relaxed mb-6">
-                Nous accompagnons les institutions, les villes, les secteurs résidentiels, industriels et publics dans la planification, la conception et la mise en œuvre de projets liés à :
+                Fondée au Québec, PEY Consultants s'est spécialisée dans l'analyse et l'optimisation des systèmes hydrauliques urbains. Nous accompagnons les municipalités, institutions et promoteurs dans la planification et la conception de projets liés notamment à :
               </p>
               <ul className="space-y-3 mb-6">
-                {[
-                  'La gestion des eaux de ruissellement',
-                  'Le drainage durable des routes et voies ferrées',
-                  'L\'aménagement paysager écologique',
-                  'La valorisation des actifs municipaux',
-                ].map((item, index) => (
+                {parcoursItems.map((item, index) => (
                   <li key={index} className="flex items-center gap-3">
                     <div 
                       className="w-2 h-2 rounded-full"
@@ -180,7 +291,7 @@ const AboutPage = () => {
                 ))}
               </ul>
               <p className="text-neutral-600 leading-relaxed">
-                Notre force réside dans notre <strong>flexibilité</strong>, notre <strong>efficacité</strong> et notre engagement à offrir des résultats concrets, durables et de haute qualité.
+                Notre croissance repose sur une combinaison de <strong>spécialisation technique</strong>, d'<strong>agilité organisationnelle</strong> et d'un <strong>engagement constant</strong> envers la qualité des livrables.
               </p>
             </div>
           </div>
@@ -219,6 +330,36 @@ const AboutPage = () => {
                 </CardContent>
               </Card>
             ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Penser à long terme */}
+      <section 
+        className="py-16"
+        style={{ background: 'linear-gradient(135deg, rgba(255,213,55,0.1) 0%, rgba(249,180,56,0.1) 100%)' }}
+      >
+        <div className="container-app">
+          <div className="max-w-4xl mx-auto">
+            <div className="flex items-start gap-6">
+              <div 
+                className="w-16 h-16 rounded-xl flex items-center justify-center flex-shrink-0"
+                style={{ background: 'linear-gradient(135deg, #FFD537 0%, #F9B438 100%)' }}
+              >
+                <Compass className="w-8 h-8 text-[#1D1D1B]" />
+              </div>
+              <div>
+                <h2 className="font-heading text-2xl font-bold text-[#1D1D1B] mb-4">
+                  Penser à long terme
+                </h2>
+                <p className="text-neutral-600 leading-relaxed mb-4">
+                  Nous ne concevons pas uniquement des ouvrages. Nous structurons des systèmes durables capables de répondre aux pressions croissantes liées aux changements climatiques, à l'urbanisation et aux exigences réglementaires.
+                </p>
+                <p className="text-neutral-600 leading-relaxed">
+                  Chaque intervention est guidée par une vision à long terme visant à optimiser la performance des réseaux tout en réduisant les risques pour les collectivités.
+                </p>
+              </div>
+            </div>
           </div>
         </div>
       </section>

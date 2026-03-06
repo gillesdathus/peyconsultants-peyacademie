@@ -13,39 +13,42 @@ import {
   Phone,
   CheckCircle,
   Quote,
+  Target,
+  Lightbulb,
+  Users,
 } from 'lucide-react';
 
 const HomePage = () => {
   const services = [
     {
       icon: Droplets,
-      title: 'Gestion des eaux',
-      description: 'Gestion et supervision de projets d\'hydrologie et d\'hydraulique, garantissant des solutions efficaces et durables.',
+      title: 'Gestion intégrée des eaux',
+      description: 'Modélisation hydraulique, gestion des eaux pluviales, réseaux d\'aqueduc et d\'égouts, infrastructures vertes.',
     },
     {
       icon: Building2,
-      title: 'Gestion des actifs',
-      description: 'Solutions sur mesure en gestion d\'actifs municipaux et institutionnels.',
+      title: 'Gestion des actifs municipaux',
+      description: 'Systèmes de gestion intégrée, analyse de performance, priorisation des interventions.',
     },
     {
       icon: Route,
-      title: 'Conception d\'infrastructures',
-      description: 'Conception et gestion durable du drainage des infrastructures routières et ferroviaires.',
+      title: 'Infrastructures de transport',
+      description: 'Drainage durable des routes, autoroutes et plateformes ferroviaires.',
     },
     {
       icon: Trees,
-      title: 'Aménagement paysager',
-      description: 'Environnements extérieurs esthétiques, fonctionnels et durables.',
+      title: 'Aménagement et infrastructures vertes',
+      description: 'Bassins de biorétention, systèmes d\'infiltration, aménagement paysager écologique.',
     },
     {
       icon: FileText,
-      title: 'Normes et règlements',
-      description: 'Élaboration de normes et guides techniques pour une gestion durable des réseaux d\'eaux.',
+      title: 'Normes et cadres réglementaires',
+      description: 'Lignes directrices techniques, conformité réglementaire, adaptation climatique.',
     },
     {
       icon: FolderKanban,
       title: 'Gestion de projet',
-      description: 'Mise en place de systèmes de gestion de projet intégrés et efficaces.',
+      description: 'Coordination multidisciplinaire, contrôle qualité, suivi technique et réglementaire.',
     },
   ];
 
@@ -54,6 +57,24 @@ const HomePage = () => {
     { value: '6', label: 'Domaines d\'expertise' },
     { value: 'Québec', label: 'Et Amérique du Nord' },
     { value: '100%', label: 'Engagement durable' },
+  ];
+
+  const values = [
+    {
+      icon: Target,
+      title: 'Durabilité',
+      description: 'Principes de gestion durable de l\'eau et d\'adaptation climatique intégrés à chaque mandat.',
+    },
+    {
+      icon: Lightbulb,
+      title: 'Excellence technique',
+      description: 'Expertise approfondie en hydraulique urbaine, modélisation et conception d\'infrastructures.',
+    },
+    {
+      icon: Users,
+      title: 'Collaboration',
+      description: 'Approche collaborative favorisant l\'échange entre experts, partenaires et clients.',
+    },
   ];
 
   const partners = [
@@ -80,10 +101,10 @@ const HomePage = () => {
               className="inline-block px-4 py-1.5 rounded-full text-sm font-semibold mb-6 text-[#1D1D1B]"
               style={{ background: 'linear-gradient(135deg, #FFD537 0%, #F9B438 100%)' }}
             >
-              Consortium d'ingénieurs en hydraulique et génie civil
+              Experts en hydrologie urbaine et en conception d'infrastructures durables
             </div>
             <h1 className="font-heading text-4xl sm:text-5xl lg:text-6xl font-bold text-white mb-6 leading-tight">
-              Construisons un
+              Concevoir des villes
               <span 
                 className="block mt-2"
                 style={{ 
@@ -93,14 +114,14 @@ const HomePage = () => {
                   backgroundClip: 'text',
                 }}
               >
-                avenir durable
+                résilientes, performantes et durables
               </span>
             </h1>
             <p className="text-lg sm:text-xl text-white/70 mb-4 leading-relaxed">
-              Firme d'experts en génie civil, en hydrologie et en hydraulique, nous nous spécialisons dans la gestion durable des eaux de ruissellement en milieux urbains, industriels et routiers.
+              PEY Consultants Inc. est une firme d'ingénierie spécialisée en génie civil, en hydrologie urbaine, en modélisation hydraulique et en gestion durable des eaux pluviales.
             </p>
             <p className="text-base text-white/60 mb-8 leading-relaxed">
-              Nous proposons également des services de conception d'infrastructures urbaines et de transport, alliant performance, durabilité et conformité aux normes environnementales les plus rigoureuses.
+              Grâce à une approche fondée sur la modélisation avancée, l'analyse des bassins versants et l'optimisation des réseaux municipaux, nous développons des solutions adaptées aux réalités climatiques actuelles et aux exigences réglementaires en vigueur.
             </p>
             <div className="flex flex-col sm:flex-row gap-4">
               <Link to="/contact">
@@ -142,27 +163,27 @@ const HomePage = () => {
         </div>
       </section>
 
-      {/* About Preview */}
+      {/* About Preview - Qui nous sommes */}
       <section className="section-padding bg-white">
         <div className="container-app">
           <div className="grid lg:grid-cols-2 gap-12 items-center">
             <div className="animate-fadeIn">
               <p className="text-[#F9B438] font-semibold mb-2">QUI NOUS SOMMES</p>
               <h2 className="font-heading text-3xl sm:text-4xl font-bold text-[#1D1D1B] mb-6 section-header">
-                Société de génie-conseil basée au Québec
+                Une expertise structurée au service de décisions éclairées
               </h2>
               <p className="text-neutral-600 mb-6 leading-relaxed mt-8">
-                Nous mettons notre savoir-faire technique et notre expertise au service de projets d'envergure dans les secteurs institutionnel, commercial, résidentiel, industriel, tant publics que privés.
+                PEY Consultants Inc. est une firme québécoise de génie-conseil qui accompagne les organisations publiques et privées dans la réalisation de projets structurants. Au-delà de la conception technique, nous intervenons comme partenaire stratégique.
               </p>
               <p className="text-neutral-600 mb-6 leading-relaxed">
-                Notre approche intégrée combine ingénierie, hydrologie urbaine, hydraulique, aménagement du territoire et innovation technologique. Grâce à une rigueur scientifique éprouvée et à la modélisation avancée, nous proposons des solutions fiables et évolutives.
+                Notre approche repose sur l'analyse rigoureuse des données, une méthodologie éprouvée et une capacité à traduire la complexité technique en solutions concrètes, durables et adaptées aux réalités locales.
               </p>
               <ul className="space-y-3 mb-8">
                 {[
-                  'Équipe multidisciplinaire d\'experts',
-                  'Solutions durables et adaptées',
-                  'Rigueur scientifique éprouvée',
-                  'Adaptation aux changements climatiques',
+                  'Vision globale du territoire',
+                  'Maîtrise des cadres réglementaires',
+                  'Culture de précision et de responsabilité',
+                  'Recherche constante d\'optimisation et d\'innovation',
                 ].map((item, index) => (
                   <li key={index} className="flex items-center gap-3">
                     <div 
@@ -204,12 +225,12 @@ const HomePage = () => {
       <section className="section-padding bg-neutral-50" data-testid="services-section">
         <div className="container-app">
           <div className="text-center mb-12">
-            <p className="text-[#F9B438] font-semibold mb-2">PLURIDISCIPLINAIRES</p>
+            <p className="text-[#F9B438] font-semibold mb-2">EXPERTISE PLURIDISCIPLINAIRE</p>
             <h2 className="font-heading text-3xl sm:text-4xl font-bold text-[#1D1D1B] mb-4">
-              Nos domaines d'expertise
+              Une expertise spécialisée au service des infrastructures urbaines
             </h2>
-            <p className="text-neutral-600 max-w-2xl mx-auto mt-6">
-              Chez PEY Consultants, nous mettons à profit une expertise diversifiée dans le domaine de l'ingénierie, avec un savoir-faire reconnu en hydrologie et en hydraulique urbaine.
+            <p className="text-neutral-600 max-w-3xl mx-auto mt-6">
+              PEY Consultants met à profit une expertise technique pointue en ingénierie municipale, avec une spécialisation reconnue en hydrologie urbaine, modélisation hydraulique et gestion intégrée de l'eau.
             </p>
           </div>
 
@@ -245,8 +266,37 @@ const HomePage = () => {
         </div>
       </section>
 
-      {/* Projects Preview */}
+      {/* Values Section */}
       <section className="section-padding bg-white">
+        <div className="container-app">
+          <div className="text-center mb-12">
+            <p className="text-[#F9B438] font-semibold mb-2">CE QUI NOUS GUIDE</p>
+            <h2 className="font-heading text-3xl sm:text-4xl font-bold text-[#1D1D1B] mb-4">
+              Nos valeurs
+            </h2>
+          </div>
+
+          <div className="grid md:grid-cols-3 gap-8">
+            {values.map((value, index) => (
+              <Card key={index} className="group animate-fadeIn" style={{ animationDelay: `${index * 100}ms` }}>
+                <CardContent className="p-8 text-center">
+                  <div 
+                    className="w-16 h-16 rounded-xl flex items-center justify-center mx-auto mb-6 transition-all duration-300 group-hover:scale-110"
+                    style={{ background: 'linear-gradient(135deg, rgba(255,213,55,0.15) 0%, rgba(249,180,56,0.15) 100%)' }}
+                  >
+                    <value.icon className="w-8 h-8 text-[#F9B438]" />
+                  </div>
+                  <h3 className="font-heading font-semibold text-xl mb-3 text-[#1D1D1B]">{value.title}</h3>
+                  <p className="text-neutral-600">{value.description}</p>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Projects Preview */}
+      <section className="section-padding bg-neutral-50">
         <div className="container-app">
           <div className="text-center mb-12">
             <p className="text-[#F9B438] font-semibold mb-2">NOS PROJETS</p>
@@ -309,9 +359,9 @@ const HomePage = () => {
           <div className="max-w-3xl mx-auto text-center">
             <Quote className="w-12 h-12 text-[#FFD537] mx-auto mb-6" />
             <blockquote className="text-xl sm:text-2xl text-[#1D1D1B] font-medium italic mb-6 leading-relaxed">
-              « En ingénierie, nous détenons le pouvoir de transformer les idées visionnaires en réalités concrètes. C'est par la collaboration que naissent les projets durables et porteurs d'avenir. »
+              « Chez PEY Consultants, nous sommes convaincus qu'un environnement urbain résilient repose sur une gestion responsable, durable et innovante de l'eau. »
             </blockquote>
-            <p className="text-[#F9B438] font-semibold">— L'ÉQUIPE PEY</p>
+            <p className="text-[#F9B438] font-semibold">— NOTRE ENGAGEMENT</p>
           </div>
         </div>
       </section>
