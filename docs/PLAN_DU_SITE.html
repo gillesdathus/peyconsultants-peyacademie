@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="fr-CA">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Plan du Site - PEY Consultants</title>
+    <style>
+        :root {
+            --gold: #FFD537;
+            --dark: #1D1D1B;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            padding: 40px;
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+        header {
+            text-align: center;
+            margin-bottom: 50px;
+            padding-bottom: 30px;
+            border-bottom: 3px solid var(--gold);
+        }
+        header h1 { color: var(--dark); font-size: 2rem; }
+        header p { color: #666; margin-top: 10px; }
+        
+        .section { margin: 40px 0; }
+        .section h2 {
+            color: var(--dark);
+            font-size: 1.4rem;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .section h2::before {
+            content: "";
+            width: 4px;
+            height: 24px;
+            background: var(--gold);
+            border-radius: 2px;
+        }
+        
+        .sitemap {
+            display: grid;
+            gap: 15px;
+        }
+        .sitemap-item {
+            display: grid;
+            grid-template-columns: 1fr 2fr auto;
+            gap: 20px;
+            padding: 15px 20px;
+            background: #f9f9f9;
+            border-radius: 8px;
+            align-items: center;
+        }
+        .sitemap-item:hover { background: #f0f0f0; }
+        .page-name { font-weight: 600; color: var(--dark); }
+        .page-desc { color: #666; font-size: 14px; }
+        .page-url {
+            font-family: monospace;
+            font-size: 13px;
+            color: #888;
+            background: white;
+            padding: 4px 8px;
+            border-radius: 4px;
+        }
+        
+        .sub-pages {
+            margin-left: 30px;
+            border-left: 2px solid var(--gold);
+            padding-left: 20px;
+        }
+        .sub-pages .sitemap-item {
+            background: white;
+            border: 1px solid #eee;
+        }
+        
+        footer {
+            margin-top: 60px;
+            text-align: center;
+            padding-top: 20px;
+            border-top: 1px solid #ddd;
+            color: #888;
+            font-size: 14px;
+        }
+        footer a { color: var(--gold); }
+        
+        @media print {
+            body { padding: 20px; }
+            .sitemap-item { break-inside: avoid; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Plan du Site - PEY Consultants</h1>
+        <p>Structure complète de l'application web</p>
+        <p style="font-size: 12px; margin-top: 5px;">https://peyconsultants.ca</p>
+    </header>
+
+    <!-- PUBLIC SITE -->
+    <div class="section">
+        <h2>Site Public (Accessible sans connexion)</h2>
+        <div class="sitemap">
+            <div class="sitemap-item">
+                <span class="page-name">Accueil</span>
+                <span class="page-desc">Page principale avec présentation de l'entreprise</span>
+                <span class="page-url">/</span>
+            </div>
+            <div class="sitemap-item">
+                <span class="page-name">À propos</span>
+                <span class="page-desc">Mission, valeurs et histoire de PEY Consultants</span>
+                <span class="page-url">/a-propos</span>
+            </div>
+            <div class="sitemap-item">
+                <span class="page-name">Services</span>
+                <span class="page-desc">Domaines d'expertise et offre de services</span>
+                <span class="page-url">/services</span>
+            </div>
+            <div class="sitemap-item">
+                <span class="page-name">Projets</span>
+                <span class="page-desc">Portfolio des réalisations</span>
+                <span class="page-url">/projets</span>
+            </div>
+            <div class="sitemap-item">
+                <span class="page-name">Contact</span>
+                <span class="page-desc">Formulaire de contact et coordonnées</span>
+                <span class="page-url">/contact</span>
+            </div>
+            <div class="sitemap-item">
+                <span class="page-name">Connexion</span>
+                <span class="page-desc">Page de connexion au portail client</span>
+                <span class="page-url">/connexion</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- CLIENT PORTAL -->
+    <div class="section">
+        <h2>Portail Client (Connexion requise)</h2>
+        <div class="sitemap">
+            <div class="sitemap-item">
+                <span class="page-name">Tableau de bord</span>
+                <span class="page-desc">Vue d'ensemble avec statistiques et activité récente</span>
+                <span class="page-url">/portail</span>
+            </div>
+            <div class="sitemap-item">
+                <span class="page-name">Clients</span>
+                <span class="page-desc">Liste et gestion des clients</span>
+                <span class="page-url">/portail/clients</span>
+            </div>
+            <div class="sub-pages sitemap">
+                <div class="sitemap-item">
+                    <span class="page-name">Profil Client</span>
+                    <span class="page-desc">Détails, projets et historique du client</span>
+                    <span class="page-url">/portail/clients/:id</span>
+                </div>
+            </div>
+            
+            <div class="sitemap-item">
+                <span class="page-name">Projets</span>
+                <span class="page-desc">Liste de tous les projets</span>
+                <span class="page-url">/portail/projets</span>
+            </div>
+            <div class="sub-pages sitemap">
+                <div class="sitemap-item">
+                    <span class="page-name">Détail Projet</span>
+                    <span class="page-desc">Fichiers, documents requis, activité</span>
+                    <span class="page-url">/portail/projets/:id</span>
+                </div>
+            </div>
+            
+            <div class="sitemap-item">
+                <span class="page-name">Messagerie</span>
+                <span class="page-desc">Communication interne avec les clients</span>
+                <span class="page-url">/portail/messages</span>
+            </div>
+            
+            <div class="sitemap-item">
+                <span class="page-name">Recherche</span>
+                <span class="page-desc">Recherche globale de fichiers</span>
+                <span class="page-url">/portail/recherche</span>
+            </div>
+            
+            <div class="sitemap-item">
+                <span class="page-name">Archives</span>
+                <span class="page-desc">Projets et fichiers archivés</span>
+                <span class="page-url">/portail/archives</span>
+            </div>
+            
+            <div class="sitemap-item">
+                <span class="page-name">Journal d'audit</span>
+                <span class="page-desc">Historique de toutes les actions</span>
+                <span class="page-url">/portail/journal</span>
+            </div>
+            
+            <div class="sitemap-item">
+                <span class="page-name">Contacts</span>
+                <span class="page-desc">Demandes de contact du site public</span>
+                <span class="page-url">/portail/contacts</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- ADMIN SECTION -->
+    <div class="section">
+        <h2>Administration (Administrateurs uniquement)</h2>
+        <div class="sitemap">
+            <div class="sitemap-item">
+                <span class="page-name">Utilisateurs</span>
+                <span class="page-desc">Gestion des comptes et des rôles</span>
+                <span class="page-url">/portail/utilisateurs</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- API ENDPOINTS -->
+    <div class="section">
+        <h2>Points d'accès API</h2>
+        <div class="sitemap">
+            <div class="sitemap-item">
+                <span class="page-name">Santé</span>
+                <span class="page-desc">Vérification état du serveur</span>
+                <span class="page-url">/api/health</span>
+            </div>
+            <div class="sitemap-item">
+                <span class="page-name">Authentification</span>
+                <span class="page-desc">Login, register, profil</span>
+                <span class="page-url">/api/auth/*</span>
+            </div>
+            <div class="sitemap-item">
+                <span class="page-name">Clients</span>
+                <span class="page-desc">CRUD clients</span>
+                <span class="page-url">/api/clients/*</span>
+            </div>
+            <div class="sitemap-item">
+                <span class="page-name">Projets</span>
+                <span class="page-desc">CRUD projets</span>
+                <span class="page-url">/api/projects/*</span>
+            </div>
+            <div class="sitemap-item">
+                <span class="page-name">Fichiers</span>
+                <span class="page-desc">Upload, download, statuts</span>
+                <span class="page-url">/api/files/*</span>
+            </div>
+            <div class="sitemap-item">
+                <span class="page-name">Messages</span>
+                <span class="page-desc">Messagerie interne</span>
+                <span class="page-url">/api/messages/*</span>
+            </div>
+            <div class="sitemap-item">
+                <span class="page-name">Notifications</span>
+                <span class="page-desc">Alertes utilisateur</span>
+                <span class="page-url">/api/notifications/*</span>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <p>Plan du Site - PEY Consultants Inc.</p>
+        <p style="margin-top: 10px;">
+            Développé par <a href="https://www.dgsolutionscanada.com">DG Solutions</a>
+        </p>
+    </footer>
+
+</body>
+</html>

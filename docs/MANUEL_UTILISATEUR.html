@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="fr-CA">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manuel Utilisateur - PEY Consultants</title>
+    <style>
+        @page {
+            size: letter;
+            margin: 2cm;
+        }
+        :root {
+            --gold: #FFD537;
+            --gold-dark: #F9B438;
+            --dark: #1D1D1B;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            line-height: 1.7;
+            color: #333;
+            background: white;
+            padding: 40px;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        
+        /* Cover Page */
+        .cover {
+            text-align: center;
+            page-break-after: always;
+            padding: 100px 0;
+            min-height: 90vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+        .cover h1 {
+            font-size: 2.5rem;
+            color: var(--dark);
+            margin-bottom: 20px;
+        }
+        .cover .subtitle {
+            font-size: 1.5rem;
+            color: #666;
+            margin-bottom: 40px;
+        }
+        .cover .logo-placeholder {
+            width: 150px;
+            height: 150px;
+            background: var(--gold);
+            border-radius: 50%;
+            margin: 0 auto 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            color: var(--dark);
+            font-weight: bold;
+        }
+        .cover .info {
+            margin-top: 60px;
+            color: #888;
+        }
+        .cover .info p { margin: 5px 0; }
+        
+        /* Table of Contents */
+        .toc {
+            page-break-after: always;
+        }
+        .toc h2 {
+            color: var(--dark);
+            border-bottom: 3px solid var(--gold);
+            padding-bottom: 10px;
+            margin-bottom: 30px;
+        }
+        .toc ul {
+            list-style: none;
+        }
+        .toc li {
+            padding: 10px 0;
+            border-bottom: 1px dotted #ddd;
+        }
+        .toc a {
+            text-decoration: none;
+            color: var(--dark);
+            display: flex;
+            justify-content: space-between;
+        }
+        .toc .section { font-weight: bold; }
+        
+        /* Content */
+        h2 {
+            color: var(--dark);
+            font-size: 1.6rem;
+            margin: 40px 0 20px;
+            padding-bottom: 10px;
+            border-bottom: 3px solid var(--gold);
+            page-break-after: avoid;
+        }
+        h3 {
+            color: var(--dark);
+            font-size: 1.2rem;
+            margin: 25px 0 15px;
+        }
+        h4 {
+            color: #555;
+            font-size: 1.1rem;
+            margin: 20px 0 10px;
+        }
+        p { margin-bottom: 15px; }
+        
+        ul, ol {
+            margin: 15px 0 15px 25px;
+        }
+        li { margin-bottom: 8px; }
+        
+        /* Steps */
+        .steps {
+            background: #f9f9f9;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+            border-left: 4px solid var(--gold);
+        }
+        .steps ol {
+            margin-left: 20px;
+        }
+        .steps li {
+            margin-bottom: 12px;
+        }
+        
+        /* Tips */
+        .tip {
+            background: #e8f5e9;
+            padding: 15px 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+            border-left: 4px solid #4caf50;
+        }
+        .tip::before {
+            content: "💡 Conseil: ";
+            font-weight: bold;
+        }
+        
+        .warning {
+            background: #fff3e0;
+            padding: 15px 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+            border-left: 4px solid #ff9800;
+        }
+        .warning::before {
+            content: "⚠️ Attention: ";
+            font-weight: bold;
+        }
+        
+        /* Images placeholders */
+        .screenshot {
+            background: #f0f0f0;
+            border: 2px dashed #ccc;
+            padding: 40px;
+            text-align: center;
+            margin: 20px 0;
+            border-radius: 8px;
+            color: #888;
+        }
+        
+        /* Tables */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border: 1px solid #ddd;
+        }
+        th {
+            background: var(--dark);
+            color: white;
+        }
+        tr:nth-child(even) { background: #f9f9f9; }
+        
+        /* Footer */
+        .footer {
+            margin-top: 60px;
+            padding-top: 20px;
+            border-top: 1px solid #ddd;
+            text-align: center;
+            color: #888;
+            font-size: 14px;
+        }
+        .footer a {
+            color: var(--gold-dark);
+        }
+        
+        @media print {
+            body { padding: 0; }
+            h2 { page-break-before: always; }
+            h2:first-of-type { page-break-before: avoid; }
+            .no-print { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- COVER PAGE -->
+    <div class="cover">
+        <div class="logo-placeholder">PEY</div>
+        <h1>Manuel Utilisateur</h1>
+        <p class="subtitle">Portail Client PEY Consultants</p>
+        <div class="info">
+            <p><strong>Version:</strong> 1.0</p>
+            <p><strong>Date:</strong> Février 2026</p>
+            <p><strong>Client:</strong> PEY Consultants Inc.</p>
+            <p style="margin-top: 30px;">
+                Développé par<br>
+                <strong><a href="https://www.dgsolutionscanada.com" style="color: var(--gold-dark);">DG Solutions</a></strong>
+            </p>
+        </div>
+    </div>
+
+    <!-- TABLE OF CONTENTS -->
+    <div class="toc">
+        <h2>Table des Matières</h2>
+        <ul>
+            <li class="section"><a href="#intro"><span>1. Introduction</span><span>3</span></a></li>
+            <li><a href="#acces"><span>2. Accès au Portail</span><span>4</span></a></li>
+            <li><a href="#dashboard"><span>3. Tableau de Bord</span><span>5</span></a></li>
+            <li><a href="#clients"><span>4. Gestion des Clients</span><span>6</span></a></li>
+            <li><a href="#projets"><span>5. Gestion des Projets</span><span>8</span></a></li>
+            <li><a href="#fichiers"><span>6. Gestion des Fichiers</span><span>10</span></a></li>
+            <li><a href="#messages"><span>7. Messagerie</span><span>13</span></a></li>
+            <li><a href="#notifications"><span>8. Notifications</span><span>15</span></a></li>
+            <li><a href="#admin"><span>9. Administration</span><span>16</span></a></li>
+            <li><a href="#faq"><span>10. FAQ</span><span>18</span></a></li>
+        </ul>
+    </div>
+
+    <!-- CONTENT -->
+    <section id="intro">
+        <h2>1. Introduction</h2>
+        <p>
+            Bienvenue dans le <strong>Portail Client PEY Consultants</strong>. Cette application web vous permet de gérer 
+            efficacement vos projets, fichiers et communications avec vos clients de manière centralisée et sécurisée.
+        </p>
+        
+        <h3>Fonctionnalités Principales</h3>
+        <ul>
+            <li><strong>Gestion des clients</strong> - Créer et gérer les dossiers clients</li>
+            <li><strong>Gestion des projets</strong> - Suivre l'avancement de chaque projet</li>
+            <li><strong>Partage de fichiers</strong> - Upload, versioning et approbation de documents</li>
+            <li><strong>Messagerie interne</strong> - Communication directe avec les clients</li>
+            <li><strong>Notifications</strong> - Alertes en temps réel par courriel et in-app</li>
+            <li><strong>Journal d'audit</strong> - Traçabilité complète des actions</li>
+        </ul>
+
+        <h3>Rôles Utilisateurs</h3>
+        <table>
+            <tr>
+                <th>Rôle</th>
+                <th>Permissions</th>
+            </tr>
+            <tr>
+                <td><strong>Administrateur</strong></td>
+                <td>Accès complet: gestion utilisateurs, clients, projets, fichiers</td>
+            </tr>
+            <tr>
+                <td><strong>Employé</strong></td>
+                <td>Gestion clients et projets, approbation fichiers</td>
+            </tr>
+            <tr>
+                <td><strong>Client</strong></td>
+                <td>Consultation de ses projets, upload fichiers, messagerie</td>
+            </tr>
+        </table>
+    </section>
+
+    <section id="acces">
+        <h2>2. Accès au Portail</h2>
+        
+        <h3>Connexion</h3>
+        <div class="steps">
+            <ol>
+                <li>Accédez à <strong>https://peyconsultants.ca/connexion</strong></li>
+                <li>Entrez votre <strong>adresse courriel</strong></li>
+                <li>Entrez votre <strong>mot de passe</strong></li>
+                <li>Cliquez sur <strong>Se connecter</strong></li>
+            </ol>
+        </div>
+
+        <div class="tip">
+            Cochez "Se souvenir de moi" pour rester connecté pendant 24 heures.
+        </div>
+
+        <h3>Mot de Passe Oublié</h3>
+        <p>
+            Contactez l'administrateur pour réinitialiser votre mot de passe. Un nouveau mot de passe 
+            temporaire vous sera envoyé par courriel.
+        </p>
+
+        <h3>Déconnexion</h3>
+        <div class="steps">
+            <ol>
+                <li>Cliquez sur votre <strong>nom d'utilisateur</strong> en haut à droite</li>
+                <li>Sélectionnez <strong>Déconnexion</strong></li>
+            </ol>
+        </div>
+    </section>
+
+    <section id="dashboard">
+        <h2>3. Tableau de Bord</h2>
+        <p>
+            Le tableau de bord présente une vue d'ensemble de l'activité du portail.
+        </p>
+
+        <h3>Statistiques Affichées</h3>
+        <ul>
+            <li><strong>Clients</strong> - Nombre total de clients actifs</li>
+            <li><strong>Projets</strong> - Nombre de projets en cours</li>
+            <li><strong>Fichiers</strong> - Total de fichiers uploadés</li>
+            <li><strong>En attente</strong> - Fichiers nécessitant une action</li>
+            <li><strong>Contacts</strong> - Demandes de contact non traitées</li>
+        </ul>
+
+        <h3>Fichiers Récents</h3>
+        <p>
+            Liste des derniers fichiers téléversés avec leur statut actuel:
+        </p>
+        <ul>
+            <li><strong>Reçu</strong> - Fichier en attente de révision</li>
+            <li><strong>En cours de révision</strong> - Fichier en cours d'examen</li>
+            <li><strong>Approuvé</strong> - Fichier validé</li>
+            <li><strong>À compléter</strong> - Corrections demandées</li>
+        </ul>
+
+        <h3>Activité Récente</h3>
+        <p>
+            Historique des dernières actions effectuées dans le portail (uploads, changements de statut, etc.).
+        </p>
+    </section>
+
+    <section id="clients">
+        <h2>4. Gestion des Clients</h2>
+
+        <h3>Créer un Nouveau Client</h3>
+        <div class="steps">
+            <ol>
+                <li>Dans le menu, cliquez sur <strong>Clients</strong></li>
+                <li>Cliquez sur le bouton <strong>Nouveau client</strong></li>
+                <li>Remplissez les informations:
+                    <ul>
+                        <li>Nom de l'entreprise (obligatoire)</li>
+                        <li>Personne contact</li>
+                        <li>Courriel</li>
+                        <li>Téléphone</li>
+                        <li>Adresse</li>
+                    </ul>
+                </li>
+                <li>Cliquez sur <strong>Créer</strong></li>
+            </ol>
+        </div>
+
+        <h3>Modifier un Client</h3>
+        <div class="steps">
+            <ol>
+                <li>Cliquez sur le <strong>nom du client</strong> dans la liste</li>
+                <li>Cliquez sur <strong>Modifier</strong></li>
+                <li>Effectuez vos modifications</li>
+                <li>Cliquez sur <strong>Enregistrer</strong></li>
+            </ol>
+        </div>
+
+        <h3>Profil Client</h3>
+        <p>
+            La page profil client affiche:
+        </p>
+        <ul>
+            <li>Informations de contact</li>
+            <li>Liste des projets associés</li>
+            <li>Statistiques (nombre de projets, fichiers)</li>
+            <li>Historique des interactions</li>
+        </ul>
+
+        <div class="warning">
+            La suppression d'un client est irréversible et supprimera également tous les projets associés.
+        </div>
+    </section>
+
+    <section id="projets">
+        <h2>5. Gestion des Projets</h2>
+
+        <h3>Créer un Nouveau Projet</h3>
+        <div class="steps">
+            <ol>
+                <li>Dans le menu, cliquez sur <strong>Projets</strong></li>
+                <li>Cliquez sur <strong>Nouveau projet</strong></li>
+                <li>Sélectionnez le <strong>client</strong> associé</li>
+                <li>Entrez le <strong>nom du projet</strong></li>
+                <li>Ajoutez une <strong>description</strong> (optionnel)</li>
+                <li>Cliquez sur <strong>Créer</strong></li>
+            </ol>
+        </div>
+
+        <h3>Statuts de Projet</h3>
+        <table>
+            <tr>
+                <th>Statut</th>
+                <th>Description</th>
+            </tr>
+            <tr>
+                <td><strong>Actif</strong></td>
+                <td>Projet en cours de réalisation</td>
+            </tr>
+            <tr>
+                <td><strong>En pause</strong></td>
+                <td>Projet temporairement suspendu</td>
+            </tr>
+            <tr>
+                <td><strong>Terminé</strong></td>
+                <td>Projet complété</td>
+            </tr>
+            <tr>
+                <td><strong>Archivé</strong></td>
+                <td>Projet archivé (lecture seule)</td>
+            </tr>
+        </table>
+
+        <h3>Page Détail du Projet</h3>
+        <p>La page détail affiche:</p>
+        <ul>
+            <li>Informations générales du projet</li>
+            <li>Client associé</li>
+            <li>Liste des fichiers uploadés</li>
+            <li>Documents requis</li>
+            <li>Historique des activités</li>
+        </ul>
+
+        <h3>Documents Requis</h3>
+        <p>
+            Vous pouvez créer une liste de documents attendus pour un projet:
+        </p>
+        <div class="steps">
+            <ol>
+                <li>Sur la page du projet, cliquez sur <strong>Documents requis</strong></li>
+                <li>Cliquez sur <strong>Ajouter un document</strong></li>
+                <li>Entrez le nom et la description</li>
+                <li>Définissez la date limite (optionnel)</li>
+                <li>Le client verra cette liste et pourra uploader les documents</li>
+            </ol>
+        </div>
+    </section>
+
+    <section id="fichiers">
+        <h2>6. Gestion des Fichiers</h2>
+
+        <h3>Téléverser un Fichier</h3>
+        <div class="steps">
+            <ol>
+                <li>Accédez à la page du <strong>projet</strong></li>
+                <li>Cliquez sur <strong>Téléverser</strong> ou glissez-déposez le fichier</li>
+                <li>Le fichier sera automatiquement associé au projet</li>
+                <li>Le statut initial sera <strong>Reçu</strong></li>
+            </ol>
+        </div>
+
+        <div class="tip">
+            Formats acceptés: PDF, Word, Excel, images (JPG, PNG). Taille maximale: 100 Mo.
+        </div>
+
+        <h3>Versioning des Fichiers</h3>
+        <p>
+            Lorsque vous uploadez un fichier avec le même nom qu'un fichier existant, 
+            une nouvelle version est automatiquement créée. L'historique des versions 
+            est conservé et accessible.
+        </p>
+
+        <h3>Statuts des Fichiers</h3>
+        <table>
+            <tr>
+                <th>Statut</th>
+                <th>Couleur</th>
+                <th>Action requise</th>
+            </tr>
+            <tr>
+                <td>Reçu</td>
+                <td style="color: #2196F3;">●</td>
+                <td>En attente de révision par l'équipe</td>
+            </tr>
+            <tr>
+                <td>En cours de révision</td>
+                <td style="color: #ff9800;">●</td>
+                <td>Document en cours d'examen</td>
+            </tr>
+            <tr>
+                <td>Approuvé</td>
+                <td style="color: #4caf50;">●</td>
+                <td>Aucune - Document validé</td>
+            </tr>
+            <tr>
+                <td>À compléter</td>
+                <td style="color: #f44336;">●</td>
+                <td>Corrections demandées</td>
+            </tr>
+        </table>
+
+        <h3>Changer le Statut (Employés/Admin)</h3>
+        <div class="steps">
+            <ol>
+                <li>Cliquez sur le fichier pour voir les détails</li>
+                <li>Cliquez sur <strong>Changer le statut</strong></li>
+                <li>Sélectionnez le nouveau statut</li>
+                <li>Ajoutez un commentaire (optionnel)</li>
+                <li>Le client sera notifié automatiquement</li>
+            </ol>
+        </div>
+
+        <h3>Commentaires sur les Fichiers</h3>
+        <p>
+            Chaque fichier dispose d'une section commentaires pour faciliter les échanges:
+        </p>
+        <div class="steps">
+            <ol>
+                <li>Ouvrez le fichier</li>
+                <li>Faites défiler jusqu'à la section <strong>Commentaires</strong></li>
+                <li>Tapez votre commentaire</li>
+                <li>Cliquez sur <strong>Envoyer</strong></li>
+            </ol>
+        </div>
+
+        <h3>Approbation de Fichiers</h3>
+        <p>
+            Les employés et administrateurs peuvent approuver ou demander des corrections:
+        </p>
+        <ul>
+            <li><strong>Approuver</strong> - Valide le document</li>
+            <li><strong>Demander des corrections</strong> - Retourne au client avec commentaires</li>
+            <li><strong>Refuser</strong> - Rejette le document</li>
+        </ul>
+
+        <h3>Télécharger un Fichier</h3>
+        <div class="steps">
+            <ol>
+                <li>Cliquez sur le fichier</li>
+                <li>Cliquez sur l'icône <strong>Télécharger</strong></li>
+                <li>Le fichier sera téléchargé sur votre ordinateur</li>
+            </ol>
+        </div>
+    </section>
+
+    <section id="messages">
+        <h2>7. Messagerie</h2>
+
+        <h3>Accéder à la Messagerie</h3>
+        <p>
+            La messagerie permet des échanges directs entre l'équipe PEY et les clients.
+        </p>
+        <div class="steps">
+            <ol>
+                <li>Dans le menu, cliquez sur <strong>Messagerie</strong></li>
+                <li>Sélectionnez une conversation existante ou créez-en une nouvelle</li>
+            </ol>
+        </div>
+
+        <h3>Envoyer un Message</h3>
+        <div class="steps">
+            <ol>
+                <li>Sélectionnez le client destinataire</li>
+                <li>Optionnellement, associez le message à un projet</li>
+                <li>Tapez votre message</li>
+                <li>Cliquez sur <strong>Envoyer</strong></li>
+            </ol>
+        </div>
+
+        <h3>Pièces Jointes</h3>
+        <p>
+            Vous pouvez joindre des fichiers à vos messages en cliquant sur l'icône 
+            de pièce jointe. Les fichiers joints sont également sauvegardés dans le projet.
+        </p>
+
+        <div class="tip">
+            Les messages non lus sont indiqués par un badge dans le menu latéral.
+        </div>
+    </section>
+
+    <section id="notifications">
+        <h2>8. Notifications</h2>
+
+        <h3>Types de Notifications</h3>
+        <ul>
+            <li><strong>Nouveau fichier</strong> - Un client a uploadé un document</li>
+            <li><strong>Changement de statut</strong> - Statut d'un fichier modifié</li>
+            <li><strong>Nouveau message</strong> - Message reçu dans la messagerie</li>
+            <li><strong>Demande de contact</strong> - Nouveau formulaire de contact</li>
+            <li><strong>Approbation</strong> - Décision sur un fichier</li>
+        </ul>
+
+        <h3>Notifications par Courriel</h3>
+        <p>
+            En plus des notifications in-app, vous recevez automatiquement un courriel 
+            pour les événements importants.
+        </p>
+
+        <h3>Gérer les Notifications</h3>
+        <div class="steps">
+            <ol>
+                <li>Cliquez sur l'icône de <strong>cloche</strong> en haut à droite</li>
+                <li>Consultez la liste des notifications</li>
+                <li>Cliquez sur une notification pour voir les détails</li>
+                <li>Utilisez <strong>Tout marquer comme lu</strong> pour effacer</li>
+            </ol>
+        </div>
+    </section>
+
+    <section id="admin">
+        <h2>9. Administration</h2>
+        <p><em>Section réservée aux administrateurs</em></p>
+
+        <h3>Gestion des Utilisateurs</h3>
+        <div class="steps">
+            <ol>
+                <li>Dans le menu Administration, cliquez sur <strong>Utilisateurs</strong></li>
+                <li>Vous pouvez:
+                    <ul>
+                        <li>Voir la liste de tous les utilisateurs</li>
+                        <li>Modifier les rôles (Admin, Employé, Client)</li>
+                        <li>Associer un utilisateur à un client</li>
+                    </ul>
+                </li>
+            </ol>
+        </div>
+
+        <h3>Journal d'Audit</h3>
+        <p>
+            Le journal d'audit enregistre toutes les actions effectuées dans le système:
+        </p>
+        <ul>
+            <li>Téléversements de fichiers</li>
+            <li>Téléchargements</li>
+            <li>Changements de statut</li>
+            <li>Modifications</li>
+            <li>Suppressions</li>
+        </ul>
+
+        <h3>Demandes de Contact</h3>
+        <p>
+            Les formulaires de contact soumis via le site public sont listés dans 
+            la section <strong>Contacts</strong>. Marquez-les comme traités une fois répondus.
+        </p>
+
+        <h3>Archives</h3>
+        <p>
+            Les projets archivés sont accessibles dans la section <strong>Archives</strong>. 
+            Vous pouvez restaurer un projet archivé si nécessaire.
+        </p>
+    </section>
+
+    <section id="faq">
+        <h2>10. Foire Aux Questions</h2>
+
+        <h4>Comment réinitialiser mon mot de passe?</h4>
+        <p>Contactez l'administrateur qui pourra réinitialiser votre mot de passe.</p>
+
+        <h4>Quelle est la taille maximale des fichiers?</h4>
+        <p>La limite est de 100 Mo par fichier.</p>
+
+        <h4>Puis-je supprimer un fichier uploadé?</h4>
+        <p>Seuls les administrateurs et employés peuvent supprimer des fichiers.</p>
+
+        <h4>Comment exporter tous les fichiers d'un projet?</h4>
+        <p>
+            Sur la page du projet, cliquez sur <strong>Exporter ZIP</strong> pour 
+            télécharger tous les fichiers en une seule archive.
+        </p>
+
+        <h4>Les fichiers sont-ils sauvegardés?</h4>
+        <p>Oui, des sauvegardes automatiques sont effectuées quotidiennement.</p>
+
+        <h4>Comment contacter le support technique?</h4>
+        <p>
+            Envoyez un courriel à <strong>support@peyconsultants.ca</strong> ou utilisez 
+            la messagerie interne du portail.
+        </p>
+    </section>
+
+    <div class="footer">
+        <p>Manuel Utilisateur - PEY Consultants Inc.</p>
+        <p>Version 1.0 | Février 2026</p>
+        <p style="margin-top: 15px;">
+            Développé par <a href="https://www.dgsolutionscanada.com">DG Solutions</a>
+        </p>
+    </div>
+
+</body>
+</html>

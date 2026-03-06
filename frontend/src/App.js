@@ -1,0 +1,101 @@
+import React from 'react';
+import { BrowserRouter, Routes, Route, Outlet } from 'react-router-dom';
+import { AuthProvider } from './context/AuthContext';
+import { ThemeProvider } from './context/ThemeContext';
+import { Toaster } from './components/ui/sonner';
+import './App.css';
+
+// Layout Components
+import PublicNavbar from './components/layout/PublicNavbar';
+import PublicFooter from './components/layout/PublicFooter';
+import PortalLayout from './components/layout/PortalLayout';
+import ProtectedRoute from './components/ProtectedRoute';
+
+// Public Pages
+import HomePage from './pages/public/HomePage';
+import AboutPage from './pages/public/AboutPage';
+import ServicesPage from './pages/public/ServicesPage';
+import ProjectsPage from './pages/public/ProjectsPage';
+import ContactPage from './pages/public/ContactPage';
+
+// Auth Pages
+import LoginPage from './pages/auth/LoginPage';
+import RegisterPage from './pages/auth/RegisterPage';
+
+// Portal Pages
+import DashboardPage from './pages/portal/DashboardPage';
+import ClientsPage from './pages/portal/ClientsPage';
+import ClientProfilePage from './pages/portal/ClientProfilePage';
+import PortalProjectsPage from './pages/portal/ProjectsPage';
+import ProjectDetailPage from './pages/portal/ProjectDetailPage';
+import NotificationsPage from './pages/portal/NotificationsPage';
+import SearchPage from './pages/portal/SearchPage';
+import AuditLogPage from './pages/portal/AuditLogPage';
+import ContactsPage from './pages/portal/ContactsPage';
+import UsersPage from './pages/portal/UsersPage';
+import MessagesPage from './pages/portal/MessagesPage';
+import ArchivesPage from './pages/portal/ArchivesPage';
+
+// Public Layout Wrapper
+const PublicLayout = () => (
+  <div className="min-h-screen flex flex-col">
+    <PublicNavbar />
+    <main className="flex-1">
+      <Outlet />
+    </main>
+    <PublicFooter />
+  </div>
+);
+
+// Portal Layout Wrapper
+const PortalWrapper = () => (
+  <ProtectedRoute>
+    <PortalLayout>
+      <Outlet />
+    </PortalLayout>
+  </ProtectedRoute>
+);
+
+function App() {
+  return (
+    <ThemeProvider>
+      <AuthProvider>
+        <BrowserRouter>
+          <Routes>
+            {/* Public Routes */}
+            <Route element={<PublicLayout />}>
+              <Route path="/" element={<HomePage />} />
+              <Route path="/a-propos" element={<AboutPage />} />
+              <Route path="/services" element={<ServicesPage />} />
+              <Route path="/projets" element={<ProjectsPage />} />
+              <Route path="/contact" element={<ContactPage />} />
+            </Route>
+
+            {/* Auth Routes */}
+            <Route path="/connexion" element={<LoginPage />} />
+            <Route path="/inscription" element={<RegisterPage />} />
+
+            {/* Portal Routes */}
+            <Route path="/portail" element={<PortalWrapper />}>
+              <Route index element={<DashboardPage />} />
+              <Route path="clients" element={<ClientsPage />} />
+              <Route path="clients/:id" element={<ClientProfilePage />} />
+              <Route path="projets" element={<PortalProjectsPage />} />
+              <Route path="projets/:id" element={<ProjectDetailPage />} />
+              <Route path="notifications" element={<NotificationsPage />} />
+              <Route path="recherche" element={<SearchPage />} />
+              <Route path="journal" element={<AuditLogPage />} />
+              <Route path="contacts" element={<ContactsPage />} />
+              <Route path="utilisateurs" element={<UsersPage />} />
+              <Route path="messages" element={<MessagesPage />} />
+              <Route path="archives" element={<ArchivesPage />} />
+            </Route>
+          </Routes>
+        </BrowserRouter>
+        <Toaster position="top-right" richColors />
+      </AuthProvider>
+    </ThemeProvider>
+  );
+}
+
+export default App;
