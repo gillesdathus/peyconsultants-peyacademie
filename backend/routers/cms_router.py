@@ -747,7 +747,7 @@ async def upload_media(
         "file_type": file_type,
         "mime_type": file.content_type,
         "file_size": len(content),
-        "url": f"/uploads/cms/{folder}/{unique_filename}",
+        "url": f"/api/public/media/file/{folder}/{unique_filename}",
         "alt_text": alt_text,
         "folder": folder,
         "uploaded_at": datetime.now(timezone.utc),
@@ -798,6 +798,22 @@ async def delete_media(media_id: str, current_user: dict = Depends(get_current_u
     await db.cms_media.delete_one({"_id": ObjectId(media_id)})
     
     return {"message": "Média supprimé"}
+
+
+# ==================== MEDIA FILE SERVING ====================
+
+from fastapi.responses import FileResponse as FastAPIFileResponse
+
+@cms_public_router.get("/media/file/{folder}/{filename}")
+async def serve_media_file(folder: str, filename: str):
+    """Serve a media file publicly"""
+    file_path = os.path.join(CMS_MEDIA_DIR, folder, filename)
+    if not os.path.exists(file_path):
+        raise HTTPException(status_code=404, detail="Fichier non trouvé")
+    
+    import mimetypes
+    content_type = mimetypes.guess_type(file_path)[0] or "application/octet-stream"
+    return FastAPIFileResponse(path=file_path, media_type=content_type)
 
 
 # ==================== BULK OPERATIONS ====================
