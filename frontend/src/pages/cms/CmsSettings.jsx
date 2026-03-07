@@ -22,6 +22,7 @@ import {
   Twitter,
   Image,
 } from 'lucide-react';
+import ImagePicker from '../../components/cms/ImagePicker';
 
 const CmsSettings = () => {
   const { user } = useAuth();
@@ -321,23 +322,10 @@ const CmsSettings = () => {
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="space-y-2">
-                <Label>URL du logo</Label>
-                <Input
-                  value={settings.logo_url || ''}
-                  onChange={(e) => setSettings({ ...settings, logo_url: e.target.value })}
-                  placeholder="/logo-pey.png"
-                />
-                {settings.logo_url && (
-                  <img src={settings.logo_url} alt="Logo" className="h-12 mt-2" />
-                )}
+                <ImagePicker value={settings.logo_url || ''} onChange={url => setSettings({ ...settings, logo_url: url })} folder="general" label="Logo" />
               </div>
               <div className="space-y-2">
-                <Label>URL du favicon</Label>
-                <Input
-                  value={settings.favicon_url || ''}
-                  onChange={(e) => setSettings({ ...settings, favicon_url: e.target.value })}
-                  placeholder="/favicon.ico"
-                />
+                <ImagePicker value={settings.favicon_url || ''} onChange={url => setSettings({ ...settings, favicon_url: url })} folder="general" label="Favicon" />
               </div>
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">

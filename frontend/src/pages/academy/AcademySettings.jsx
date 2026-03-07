@@ -8,6 +8,7 @@ import { Textarea } from '../../components/ui/textarea';
 import { Badge } from '../../components/ui/badge';
 import { toast } from 'sonner';
 import { Loader2, Save, CreditCard, Globe, Mail } from 'lucide-react';
+import ImagePicker from '../../components/cms/ImagePicker';
 
 const AcademySettings = () => {
   const [settings, setSettings] = useState(null);
@@ -49,7 +50,7 @@ const AcademySettings = () => {
           <div><Label>Titre de l'academie</Label><Input value={settings.intro_title || ''} onChange={e => setSettings({...settings, intro_title: e.target.value})} /></div>
           <div><Label>Sous-titre hero</Label><Input value={settings.hero_subtitle || ''} onChange={e => setSettings({...settings, hero_subtitle: e.target.value})} /></div>
           <div><Label>Texte d'introduction</Label><Textarea value={settings.intro_text || ''} onChange={e => setSettings({...settings, intro_text: e.target.value})} rows={6} /></div>
-          <div><Label>URL image hero</Label><Input value={settings.hero_image_url || ''} onChange={e => setSettings({...settings, hero_image_url: e.target.value})} /></div>
+          <ImagePicker value={settings.hero_image_url || ''} onChange={url => setSettings({...settings, hero_image_url: url})} folder="formations" label="Image hero" />
           <div><Label>Texte CTA</Label><Input value={settings.cta_text || ''} onChange={e => setSettings({...settings, cta_text: e.target.value})} /></div>
           <div className="grid grid-cols-2 gap-4">
             <div><Label>Section entreprises - Titre</Label><Input value={settings.enterprise_section_title || ''} onChange={e => setSettings({...settings, enterprise_section_title: e.target.value})} /></div>

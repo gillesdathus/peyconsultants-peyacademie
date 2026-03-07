@@ -10,6 +10,7 @@ import { toast } from 'sonner';
 import { Plus, Pencil, Trash2, Loader2, BookOpen, X, ListOrdered, Eye, PenLine } from 'lucide-react';
 import OutlineEditor from '../../components/academy/OutlineEditor';
 import TrainingPreview from '../../components/academy/TrainingPreview';
+import ImagePicker from '../../components/cms/ImagePicker';
 
 const modeOptions = [
   { value: 'presentiel', label: 'Presentiel' },
@@ -157,7 +158,7 @@ const AcademyTrainings = () => {
                   <div><Label>Prix promo ($)</Label><Input type="number" value={form.promo_price} onChange={e => setForm({...form, promo_price: e.target.value})} placeholder="Optionnel" /></div>
                   <div><Label>Statut</Label><select className="w-full h-10 px-3 rounded-md border bg-background text-sm" value={form.status} onChange={e => setForm({...form, status: e.target.value})}>{statusOptions.map(s => <option key={s.value} value={s.value}>{s.label}</option>)}</select></div>
                 </div>
-                <div><Label>URL image</Label><Input value={form.image_url} onChange={e => setForm({...form, image_url: e.target.value})} placeholder="https://..." /></div>
+                <ImagePicker value={form.image_url} onChange={url => setForm({...form, image_url: url})} folder="formations" label="Image de la formation" />
                 <div><Label>Categorie</Label><select className="w-full h-10 px-3 rounded-md border bg-background text-sm" value={form.category_id} onChange={e => setForm({...form, category_id: e.target.value})}><option value="">-- Aucune --</option>{categories.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}</select></div>
                 <div>
                   <Label>Instructeurs</Label>

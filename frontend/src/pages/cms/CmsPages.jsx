@@ -13,6 +13,7 @@ import {
   FileText, Pencil, ArrowLeft, Loader2, Save, Eye, EyeOff,
   ChevronDown, ChevronUp, GripVertical, X,
 } from 'lucide-react';
+import ImagePicker from '../../components/cms/ImagePicker';
 
 const CmsPages = () => {
   const { user } = useAuth();
@@ -243,7 +244,7 @@ const CmsPages = () => {
                     <div><Label>Sous-titre</Label><Input value={sectionForm.subtitle} onChange={e => setSectionForm({...sectionForm, subtitle: e.target.value})} /></div>
                     <div><Label>Contenu</Label><Textarea value={sectionForm.content} onChange={e => setSectionForm({...sectionForm, content: e.target.value})} rows={6} /></div>
                     <div className="grid grid-cols-2 gap-4">
-                      <div><Label>URL image</Label><Input value={sectionForm.image_url} onChange={e => setSectionForm({...sectionForm, image_url: e.target.value})} /></div>
+                      <ImagePicker value={sectionForm.image_url} onChange={url => setSectionForm({...sectionForm, image_url: url})} folder="pages" label="Image" />
                       <div className="flex items-end gap-4">
                         <div className="flex-1"><Label>Texte CTA</Label><Input value={sectionForm.cta_text} onChange={e => setSectionForm({...sectionForm, cta_text: e.target.value})} /></div>
                         <div className="flex-1"><Label>Lien CTA</Label><Input value={sectionForm.cta_link} onChange={e => setSectionForm({...sectionForm, cta_link: e.target.value})} /></div>

@@ -28,6 +28,7 @@ import {
   ExternalLink,
   Handshake,
 } from 'lucide-react';
+import ImagePicker from '../../components/cms/ImagePicker';
 
 const CmsPartners = () => {
   const { user } = useAuth();
@@ -37,8 +38,6 @@ const CmsPartners = () => {
   const [editingPartner, setEditingPartner] = useState(null);
   const [showDialog, setShowDialog] = useState(false);
   const [saving, setSaving] = useState(false);
-  const [mediaList, setMediaList] = useState([]);
-  const [showMediaPicker, setShowMediaPicker] = useState(false);
 
   const defaultPartner = {
     name: '',
@@ -54,7 +53,6 @@ const CmsPartners = () => {
       return;
     }
     fetchPartners();
-    fetchMedia();
   }, [user, navigate]);
 
   const fetchPartners = async () => {
@@ -65,15 +63,6 @@ const CmsPartners = () => {
       toast.error('Erreur lors du chargement des partenaires');
     } finally {
       setLoading(false);
-    }
-  };
-
-  const fetchMedia = async () => {
-    try {
-      const response = await adminCmsAPI.listMedia('general');
-      setMediaList(response.data || []);
-    } catch (error) {
-      console.error('Error fetching media:', error);
     }
   };
 
@@ -122,11 +111,6 @@ const CmsPartners = () => {
     } catch (error) {
       toast.error('Erreur lors de la mise à jour');
     }
-  };
-
-  const selectImage = (url) => {
-    setEditingPartner({ ...editingPartner, logo_url: url });
-    setShowMediaPicker(false);
   };
 
   if (loading) {
@@ -274,31 +258,7 @@ const CmsPartners = () => {
           {editingPartner && (
             <div className="space-y-4 py-4">
               <div className="space-y-2">
-                <Label>Logo</Label>
-                <div className="flex gap-4 items-start">
-                  <div className="w-20 h-20 bg-neutral-100 rounded flex items-center justify-center overflow-hidden flex-shrink-0">
-                    {editingPartner.logo_url ? (
-                      <img 
-                        src={editingPartner.logo_url} 
-                        alt="Logo"
-                        className="max-w-full max-h-full object-contain"
-                      />
-                    ) : (
-                      <Handshake className="w-8 h-8 text-neutral-300" />
-                    )}
-                  </div>
-                  <div className="flex-1 space-y-2">
-                    <Input
-                      value={editingPartner.logo_url || ''}
-                      onChange={(e) => setEditingPartner({ ...editingPartner, logo_url: e.target.value })}
-                      placeholder="URL du logo"
-                    />
-                    <Button variant="outline" size="sm" onClick={() => setShowMediaPicker(true)}>
-                      <Image className="w-4 h-4 mr-2" />
-                      Choisir dans la médiathèque
-                    </Button>
-                  </div>
-                </div>
+                <ImagePicker value={editingPartner.logo_url || ''} onChange={url => setEditingPartner({ ...editingPartner, logo_url: url })} folder="general" label="Logo" />
               </div>
 
               <div className="space-y-2">
@@ -346,45 +306,6 @@ const CmsPartners = () => {
         </DialogContent>
       </Dialog>
 
-      {/* Media Picker Dialog */}
-      <Dialog open={showMediaPicker} onOpenChange={setShowMediaPicker}>
-        <DialogContent className="max-w-3xl">
-          <DialogHeader>
-            <DialogTitle>Choisir un logo</DialogTitle>
-          </DialogHeader>
-          <div className="grid grid-cols-4 gap-4 py-4 max-h-[60vh] overflow-y-auto">
-            {mediaList.filter(m => m.file_type === 'image').map((media) => (
-              <div
-                key={media.id}
-                className="aspect-square bg-neutral-100 rounded overflow-hidden cursor-pointer hover:ring-2 hover:ring-[#F9B438] transition-all p-2"
-                onClick={() => selectImage(media.url)}
-              >
-                <img
-                  src={media.url}
-                  alt={media.alt_text || media.original_filename}
-                  className="w-full h-full object-contain"
-                />
-              </div>
-            ))}
-            {mediaList.filter(m => m.file_type === 'image').length === 0 && (
-              <p className="col-span-4 text-center text-neutral-500 py-8">
-                Aucune image disponible. Téléversez d'abord des logos dans la médiathèque.
-              </p>
-            )}
-          </div>
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setShowMediaPicker(false)}>
-              Annuler
-            </Button>
-            <Link to="/cms/media">
-              <Button>
-                <Plus className="w-4 h-4 mr-2" />
-                Téléverser un logo
-              </Button>
-            </Link>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
     </div>
   );
 };
