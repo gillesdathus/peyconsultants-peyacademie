@@ -5,6 +5,7 @@ Moderniser le site web corporatif de PEY Consultants en remplaçant le contenu s
 
 ## Personas
 - **Admin PEY**: Personnel non technique qui gère le contenu du site web
+- **Employé PEY**: Personnel qui peut aussi gérer le contenu CMS
 - **Client PEY**: Clients existants qui accèdent au portail client
 - **Visiteur public**: Prospects et visiteurs du site public
 
@@ -14,40 +15,22 @@ Moderniser le site web corporatif de PEY Consultants en remplaçant le contenu s
 - **CMS**: Architecture headless - React consomme les données via API FastAPI
 - **Intégrations**: Resend (emails)
 
-## Exigences fondamentales
-
-### 1. CMS Admin Dashboard
-- CRUD complet pour: Pages, Services, Formations, Équipe, Projets, Partenaires
-- Médiathèque avec téléversement d'images
-- Paramètres globaux du site (nom, logo, contact, réseaux sociaux)
-- Interface en français canadien
-
-### 2. Site public dynamique
-- Toutes les pages chargent le contenu depuis le CMS
-- Pages: Accueil, À propos, Services, Projets, Contact
-
-### 3. Portail client
-- Gestion de projets avec fichiers
-- Messagerie
-- Recherche globale
-
 ## Ce qui est implémenté
 
 ### Terminé
 - [x] Backend CMS complet (routers, models, scripts d'initialisation)
 - [x] Frontend CMS admin dashboard avec toutes les sections
-- [x] Pages publiques dynamiques (Accueil, Services, Projets, Contact, À propos)
+- [x] Pages publiques dynamiques (Accueil, Services, Projets, Contact, À propos, **Équipe**)
 - [x] Médiathèque avec upload/suppression d'images
 - [x] Fichiers média servis via /api/public/media/file/{folder}/{filename}
-- [x] Recherche globale backend (/api/search) - cherche dans projets, fichiers, messages, services, formations
+- [x] Recherche globale backend (/api/search)
 - [x] Composant GlobalSearch connecté au backend
+- [x] **Page publique Équipe** (/equipe) - charge les membres depuis le CMS
+- [x] **CMS dans le menu portail** - visible pour admin et employé
+- [x] **Permissions CMS** - admin et employé peuvent accéder, clients non
 - [x] Portail client (projets, fichiers, messages, utilisateurs, admin)
 - [x] Intégration Resend pour emails
-- [x] Tests backend 94% pass rate, frontend 100%
-
-### P0 - Prioritaire
-- [ ] Ajouter des membres d'équipe via CMS et créer une page publique Équipe
-- [ ] Ajouter des accents/caractères spéciaux dans les textes publics
+- [x] Tests: Backend 87.5-94%, Frontend 100%
 
 ### P1 - Important
 - [ ] Améliorations du portail client (barres de progression visuelles)
@@ -60,28 +43,15 @@ Moderniser le site web corporatif de PEY Consultants en remplaçant le contenu s
 - [ ] Migration stockage cloud (AWS S3)
 
 ## Endpoints API clés
-- `GET/PUT /api/cms/settings` - Paramètres du site
-- `GET/POST/PUT/DELETE /api/cms/services` - Services CRUD
-- `GET/POST/PUT/DELETE /api/cms/formations` - Formations CRUD
-- `GET/POST/PUT/DELETE /api/cms/team` - Équipe CRUD
-- `GET/POST/PUT/DELETE /api/cms/projects` - Projets CRUD
-- `GET/POST/PUT/DELETE /api/cms/partners` - Partenaires CRUD
-- `POST /api/cms/media/upload` - Upload média
-- `GET /api/cms/media` - Lister médias
-- `DELETE /api/cms/media/{id}` - Supprimer média
-- `GET /api/public/media/file/{folder}/{filename}` - Servir fichier média
-- `GET /api/search?q=...` - Recherche globale
-- `GET /api/public/*` - Endpoints publics (services, formations, team, projects, partners, settings)
+- CMS CRUD: /api/cms/{services,formations,team,projects,partners,media,settings}
+- Public: /api/public/{services,formations,team,projects,partners,settings}
+- Média: /api/public/media/file/{folder}/{filename}
+- Recherche: /api/search?q=...
 
-## Schéma BD
-- `site_settings`: Configuration globale du site
-- `cms_pages`: Pages du site (slug, titre, sections)
-- `cms_services`: Services/expertises
-- `cms_formations`: Programmes de formation
-- `cms_team`: Membres de l'équipe
-- `cms_projects`: Projets publics
-- `cms_partners`: Partenaires
-- `cms_media`: Médiathèque
+## Permissions CMS
+- `administrateur`: accès complet CMS + gestion utilisateurs
+- `employe`: accès CMS (lecture/écriture contenu)
+- `client`: aucun accès CMS
 
 ## Identifiants de test
 - Admin: admin@peyconsultants.ca / Admin123!
