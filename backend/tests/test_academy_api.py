@@ -251,6 +251,129 @@ class TestAdminTrainings:
         assert delete_response.status_code == 200
         print(f"Deleted training: {training_id}")
 
+    def test_training_outline_persistence(self, authenticated_client):
+        """Test that outline sections and items are properly persisted via PUT"""
+        # CREATE a training with initial outline
+        create_data = {
+            "title": "TEST_Training_Outline",
+            "slug": "test-training-outline",
+            "short_description": "Test training with outline",
+            "price": 500.0,
+            "mode": "presentiel",
+            "status": "brouillon",
+            "outline": [
+                {
+                    "title": "Section 1 - Introduction",
+                    "order": 0,
+                    "items": [
+                        {"title": "Module 1.1", "description": "First module", "duration": "1h", "order": 0},
+                        {"title": "Module 1.2", "description": "Second module", "duration": "2h", "order": 1}
+                    ]
+                },
+                {
+                    "title": "Section 2 - Advanced",
+                    "order": 1,
+                    "items": [
+                        {"title": "Module 2.1", "description": "Advanced topic", "duration": "3h", "order": 0}
+                    ]
+                }
+            ]
+        }
+        create_response = authenticated_client.post(f"{BASE_URL}/api/academy/trainings", json=create_data)
+        assert create_response.status_code == 200
+        created = create_response.json()
+        training_id = created["id"]
+        print(f"Created training with outline: {training_id}")
+        
+        # VERIFY outline was saved
+        assert "outline" in created
+        assert len(created["outline"]) == 2
+        assert created["outline"][0]["title"] == "Section 1 - Introduction"
+        assert len(created["outline"][0]["items"]) == 2
+        assert created["outline"][1]["title"] == "Section 2 - Advanced"
+        assert len(created["outline"][1]["items"]) == 1
+        print(f"Initial outline: {len(created['outline'])} sections")
+        
+        # GET to verify persistence
+        get_response = authenticated_client.get(f"{BASE_URL}/api/academy/trainings/{training_id}")
+        assert get_response.status_code == 200
+        fetched = get_response.json()
+        assert len(fetched["outline"]) == 2
+        assert fetched["outline"][0]["items"][0]["title"] == "Module 1.1"
+        
+        # UPDATE - add a new section
+        update_outline = [
+            {
+                "title": "Section 1 - Introduction (Updated)",
+                "order": 0,
+                "items": [
+                    {"title": "Module 1.1", "description": "First module", "duration": "1h", "order": 0}
+                ]
+            },
+            {
+                "title": "Section 2 - Advanced",
+                "order": 1,
+                "items": [
+                    {"title": "Module 2.1", "description": "Advanced topic", "duration": "3h", "order": 0}
+                ]
+            },
+            {
+                "title": "Section 3 - New Section",
+                "order": 2,
+                "items": []
+            }
+        ]
+        update_response = authenticated_client.put(
+            f"{BASE_URL}/api/academy/trainings/{training_id}", 
+            json={"outline": update_outline}
+        )
+        assert update_response.status_code == 200
+        updated = update_response.json()
+        assert len(updated["outline"]) == 3
+        assert updated["outline"][0]["title"] == "Section 1 - Introduction (Updated)"
+        assert len(updated["outline"][0]["items"]) == 1  # Reduced from 2 to 1
+        assert updated["outline"][2]["title"] == "Section 3 - New Section"
+        print(f"Updated outline: {len(updated['outline'])} sections")
+        
+        # VERIFY persistence after update
+        verify_response = authenticated_client.get(f"{BASE_URL}/api/academy/trainings/{training_id}")
+        assert verify_response.status_code == 200
+        verified = verify_response.json()
+        assert len(verified["outline"]) == 3
+        
+        # DELETE cleanup
+        delete_response = authenticated_client.delete(f"{BASE_URL}/api/academy/trainings/{training_id}")
+        assert delete_response.status_code == 200
+        print(f"Deleted test training: {training_id}")
+
+    def test_existing_training_outline_has_data(self, authenticated_client):
+        """Verify seeded training pcswmm-avance has outline with sections and items"""
+        response = authenticated_client.get(f"{BASE_URL}/api/academy/trainings")
+        assert response.status_code == 200
+        trainings = response.json()
+        
+        # Find pcswmm-avance training
+        pcswmm = next((t for t in trainings if t["slug"] == "pcswmm-avance"), None)
+        if not pcswmm:
+            pytest.skip("pcswmm-avance training not found")
+        
+        # Check outline
+        assert "outline" in pcswmm
+        assert len(pcswmm["outline"]) >= 3, f"Expected at least 3 sections, got {len(pcswmm['outline'])}"
+        
+        # Check first section has items
+        first_section = pcswmm["outline"][0]
+        assert "title" in first_section
+        assert "items" in first_section
+        assert len(first_section["items"]) > 0, "First section should have items"
+        
+        # Check item structure
+        first_item = first_section["items"][0]
+        assert "title" in first_item
+        print(f"pcswmm-avance outline: {len(pcswmm['outline'])} sections, first section has {len(first_section['items'])} items")
+
+
+
 
 # ==================== ADMIN SETTINGS ====================
 

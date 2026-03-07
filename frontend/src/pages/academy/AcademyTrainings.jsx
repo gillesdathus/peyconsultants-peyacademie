@@ -7,7 +7,8 @@ import { Label } from '../../components/ui/label';
 import { Textarea } from '../../components/ui/textarea';
 import { Badge } from '../../components/ui/badge';
 import { toast } from 'sonner';
-import { Plus, Pencil, Trash2, Loader2, BookOpen, X } from 'lucide-react';
+import { Plus, Pencil, Trash2, Loader2, BookOpen, X, ListOrdered } from 'lucide-react';
+import OutlineEditor from '../../components/academy/OutlineEditor';
 
 const modeOptions = [
   { value: 'presentiel', label: 'Presentiel' },
@@ -30,7 +31,7 @@ const AcademyTrainings = () => {
   const [form, setForm] = useState(emptyForm());
 
   function emptyForm() {
-    return { title: '', slug: '', short_description: '', full_description: '', objectives: '', target_audience: '', prerequisites: '', duration: '', language: 'Francais', mode: 'presentiel', price: 0, promo_price: '', image_url: '', category_id: '', instructor_ids: [], is_featured: false, status: 'publie', seo_title: '', seo_description: '' };
+    return { title: '', slug: '', short_description: '', full_description: '', objectives: '', target_audience: '', prerequisites: '', duration: '', language: 'Francais', mode: 'presentiel', price: 0, promo_price: '', image_url: '', category_id: '', instructor_ids: [], outline: [], is_featured: false, status: 'publie', seo_title: '', seo_description: '' };
   }
 
   const fetchAll = async () => {
@@ -45,13 +46,13 @@ const AcademyTrainings = () => {
   const openNew = () => { setEditing(null); setForm(emptyForm()); setShowForm(true); };
   const openEdit = (t) => {
     setEditing(t.id);
-    setForm({ ...t, objectives: (t.objectives || []).join('\n'), promo_price: t.promo_price || '', instructor_ids: t.instructor_ids || [] });
+    setForm({ ...t, objectives: (t.objectives || []).join('\n'), promo_price: t.promo_price || '', instructor_ids: t.instructor_ids || [], outline: t.outline || [] });
     setShowForm(true);
   };
 
   const handleSave = async () => {
     if (!form.title || !form.slug) { toast.error('Titre et slug requis'); return; }
-    const payload = { ...form, objectives: form.objectives.split('\n').filter(Boolean), price: parseFloat(form.price) || 0, promo_price: form.promo_price ? parseFloat(form.promo_price) : null };
+    const payload = { ...form, objectives: form.objectives.split('\n').filter(Boolean), price: parseFloat(form.price) || 0, promo_price: form.promo_price ? parseFloat(form.promo_price) : null, outline: form.outline || [] };
     try {
       if (editing) { await academyAdminAPI.updateTraining(editing, payload); toast.success('Formation mise a jour'); }
       else { await academyAdminAPI.createTraining(payload); toast.success('Formation creee'); }
@@ -95,6 +96,7 @@ const AcademyTrainings = () => {
                 <p className="text-sm text-neutral-500 truncate">{t.short_description}</p>
                 <div className="flex gap-3 mt-1 text-xs text-neutral-400">
                   <span>{t.duration}</span><span>{t.mode}</span><span>{t.price > 0 ? `${t.price} $` : 'Gratuit'}</span>
+                  {t.outline?.length > 0 && <span className="flex items-center gap-1"><ListOrdered className="w-3 h-3" />{t.outline.length} section(s)</span>}
                 </div>
               </div>
               <div className="flex gap-2 flex-shrink-0">
@@ -110,7 +112,7 @@ const AcademyTrainings = () => {
       {showForm && (
         <div className="fixed inset-0 z-50 flex items-start justify-center p-4 pt-10 overflow-y-auto">
           <div className="absolute inset-0 bg-black/50" onClick={() => setShowForm(false)} />
-          <Card className="relative w-full max-w-2xl z-10 my-8">
+          <Card className="relative w-full max-w-3xl z-10 my-8">
             <CardHeader className="flex flex-row items-center justify-between">
               <CardTitle>{editing ? 'Modifier' : 'Ajouter'} une formation</CardTitle>
               <Button variant="ghost" size="sm" onClick={() => setShowForm(false)}><X className="w-4 h-4" /></Button>
@@ -142,6 +144,10 @@ const AcademyTrainings = () => {
               <div>
                 <Label>Instructeurs</Label>
                 <div className="flex flex-wrap gap-2 mt-1">{instructors.map(i => <Badge key={i.id} className={`cursor-pointer ${form.instructor_ids.includes(i.id) ? 'bg-[#F9B438] text-[#1D1D1B]' : 'bg-neutral-100 text-neutral-500'}`} onClick={() => toggleInstructor(i.id)}>{i.name}</Badge>)}</div>
+              </div>
+              {/* Outline Editor */}
+              <div className="border-t pt-4">
+                <OutlineEditor outline={form.outline} onChange={(outline) => setForm({...form, outline})} />
               </div>
               <div className="flex items-center gap-2"><input type="checkbox" checked={form.is_featured} onChange={e => setForm({...form, is_featured: e.target.checked})} /><Label>Formation vedette</Label></div>
               <div className="grid grid-cols-2 gap-4">

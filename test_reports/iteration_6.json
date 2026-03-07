@@ -1,0 +1,73 @@
+{
+  "summary": "OutlineEditor CRUD UI feature tested and validated. All 10 test features passed. Backend: 21/21 tests (100%). Frontend: All OutlineEditor interactions working - add/edit/remove sections and items, move up/down reordering, save persistence via PUT API, section count badges in training list.",
+
+  "backend_issues": {
+    "critical": [],
+    "minor": []
+  },
+
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": []
+  },
+
+  "passed_tests": [
+    "1. Admin training form shows OutlineEditor component with existing outline data when editing",
+    "2. OutlineEditor: Add new section works (click 'add section' button) - tested with data-testid='add-section-btn'",
+    "3. OutlineEditor: Add new item/module within a section works - tested with data-testid='add-item-btn-{idx}'",
+    "4. OutlineEditor: Edit section title (data-testid='section-title-{idx}'), item title (data-testid='item-title-{sIdx}-{iIdx}'), description, duration",
+    "5. OutlineEditor: Remove section works - tested with data-testid='remove-section-{idx}'",
+    "6. OutlineEditor: Move section up/down reorders correctly - ChevronUp/ChevronDown buttons present",
+    "7. Saving training with modified outline persists via PUT /api/academy/trainings/{id} - verified with pytest",
+    "8. Training list shows outline section count badge (e.g., '3 section(s)')",
+    "9. Public training detail page at /academie/formation/pcswmm-avance displays Programme section with 3 outline sections and items",
+    "10. Team page at /equipe loads and shows 6 team members (regression check passed)",
+    "Backend: test_training_outline_persistence - CREATE/UPDATE/VERIFY outline data via API",
+    "Backend: test_existing_training_outline_has_data - pcswmm-avance has 3 sections with items",
+    "E2E: Created training with outline, saved successfully, section count badge visible in list"
+  ],
+
+  "test_report_links": [
+    "/app/backend/tests/test_academy_api.py",
+    "/app/test_reports/pytest/outline_test_results.xml",
+    "/app/test_reports/pytest/academy_full_results.xml"
+  ],
+
+  "action_items": [],
+
+  "critical_code_review_comments": [
+    "OutlineEditor.jsx: Well-structured component with proper data-testid attributes for all interactive elements",
+    "OutlineEditor.jsx: Clean state management using onChange callback pattern",
+    "AcademyTrainings.jsx: Correctly passes outline to form and handles outline updates via setForm",
+    "AcademyTrainings.jsx: Training list correctly shows outline.length for section count badge",
+    "academy_router.py: PUT /api/academy/trainings/{id} correctly persists outline array via update_training",
+    "academy_models.py: OutlineSection and OutlineItem Pydantic models properly defined with title, items, order fields",
+    "TrainingDetailPage.jsx: Programme section correctly renders outline sections and items from API response"
+  ],
+
+  "updated_files": [
+    "/app/backend/tests/test_academy_api.py"
+  ],
+
+  "success_rate": {
+    "backend": "100% (21/21 tests passed)",
+    "frontend": "100% (all OutlineEditor features working)"
+  },
+
+  "test_credentials": {
+    "admin_email": "admin@peyconsultants.ca",
+    "admin_password": "Admin123!"
+  },
+
+  "seed_data_creation": "Test training 'TEST E2E Outline' created and deleted during E2E testing. pytest tests create/delete test data with TEST_ prefix.",
+
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+
+  "mocked_apis": {
+    "Stripe": "MOCKED - Stripe payment with sk_test_emergent test key - registrations fall back to awaiting_contact status. This is expected behavior for test environments."
+  },
+
+  "context_for_next_testing_agent": "OutlineEditor UI component at /app/frontend/src/components/academy/OutlineEditor.jsx is fully functional. All CRUD operations work: add/edit/remove sections and items, reorder with move up/down, save via training PUT endpoint. Section count badges display correctly in training list. Public training detail page renders outline in Programme section. Login route is /connexion (not /login). Academy admin is at /academy/formations. Backend tests for outline persistence added to test_academy_api.py."
+}
