@@ -31,6 +31,7 @@ import {
   MessageSquare,
   Archive,
   ExternalLink,
+  GraduationCap,
 } from 'lucide-react';
 import { getRoleLabel } from '../../lib/utils';
 
@@ -94,6 +95,7 @@ const PortalLayout = ({ children }) => {
   const adminLinks = [
     { href: '/portail/utilisateurs', icon: Users, label: 'Utilisateurs', adminOnly: true },
     { href: '/cms', icon: Settings, label: 'Gestion du contenu', adminOnly: false },
+    { href: '/academy', icon: GraduationCap, label: 'PEY aCADemie', adminOnly: false },
   ];
 
   const navLinks = isStaff ? staffLinks : clientLinks;

@@ -2430,6 +2430,11 @@ app.include_router(cms_public_router)
 from routers.search_router import search_router
 app.include_router(search_router)
 
+# Academy Routers
+from routers.academy_router import academy_router, academy_public_router
+app.include_router(academy_router)
+app.include_router(academy_public_router)
+
 # Serve uploaded CMS media files
 os.makedirs("/app/uploads/cms", exist_ok=True)
 app.mount("/uploads", StaticFiles(directory="/app/uploads"), name="uploads")

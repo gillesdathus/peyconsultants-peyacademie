@@ -18,6 +18,9 @@ import ServicesPage from './pages/public/ServicesPage';
 import ProjectsPage from './pages/public/ProjectsPage';
 import ContactPage from './pages/public/ContactPage';
 import TeamPage from './pages/public/TeamPage';
+import AcademyPage from './pages/public/AcademyPage';
+import TrainingDetailPage from './pages/public/TrainingDetailPage';
+import PaymentConfirmationPage from './pages/public/PaymentConfirmationPage';
 
 // Auth Pages
 import LoginPage from './pages/auth/LoginPage';
@@ -46,6 +49,16 @@ import CmsProjects from './pages/cms/CmsProjects';
 import CmsPartners from './pages/cms/CmsPartners';
 import CmsMedia from './pages/cms/CmsMedia';
 import CmsSettings from './pages/cms/CmsSettings';
+
+// Academy Admin Pages
+import AcademyLayout, { AcademyDashboard } from './pages/academy/AcademyLayout';
+import AcademyTrainings from './pages/academy/AcademyTrainings';
+import AcademyCategories from './pages/academy/AcademyCategories';
+import AcademyInstructors from './pages/academy/AcademyInstructors';
+import AcademyRegistrations from './pages/academy/AcademyRegistrations';
+import AcademyPayments from './pages/academy/AcademyPayments';
+import AcademySettings from './pages/academy/AcademySettings';
+import AcademyLMS from './pages/academy/AcademyLMS';
 
 // Public Layout Wrapper
 const PublicLayout = () => (
@@ -81,7 +94,12 @@ function App() {
               <Route path="/projets" element={<ProjectsPage />} />
               <Route path="/equipe" element={<TeamPage />} />
               <Route path="/contact" element={<ContactPage />} />
+              <Route path="/academie" element={<AcademyPage />} />
+              <Route path="/academie/formation/:slug" element={<TrainingDetailPage />} />
             </Route>
+
+            {/* Academy payment confirmation (no footer/navbar) */}
+            <Route path="/academie/confirmation" element={<PaymentConfirmationPage />} />
 
             {/* Auth Routes */}
             <Route path="/connexion" element={<LoginPage />} />
@@ -103,7 +121,7 @@ function App() {
               <Route path="archives" element={<ArchivesPage />} />
             </Route>
 
-            {/* CMS Routes - Admin Only */}
+            {/* CMS Routes */}
             <Route path="/cms" element={<ProtectedRoute><CmsDashboard /></ProtectedRoute>} />
             <Route path="/cms/services" element={<ProtectedRoute><CmsServices /></ProtectedRoute>} />
             <Route path="/cms/formations" element={<ProtectedRoute><CmsFormations /></ProtectedRoute>} />
@@ -112,6 +130,18 @@ function App() {
             <Route path="/cms/partners" element={<ProtectedRoute><CmsPartners /></ProtectedRoute>} />
             <Route path="/cms/media" element={<ProtectedRoute><CmsMedia /></ProtectedRoute>} />
             <Route path="/cms/settings" element={<ProtectedRoute><CmsSettings /></ProtectedRoute>} />
+
+            {/* Academy Admin Routes */}
+            <Route path="/academy" element={<ProtectedRoute><AcademyLayout /></ProtectedRoute>}>
+              <Route index element={<AcademyDashboard />} />
+              <Route path="formations" element={<AcademyTrainings />} />
+              <Route path="categories" element={<AcademyCategories />} />
+              <Route path="instructeurs" element={<AcademyInstructors />} />
+              <Route path="inscriptions" element={<AcademyRegistrations />} />
+              <Route path="paiements" element={<AcademyPayments />} />
+              <Route path="parametres" element={<AcademySettings />} />
+              <Route path="lms" element={<AcademyLMS />} />
+            </Route>
           </Routes>
         </BrowserRouter>
         <Toaster position="top-right" richColors />

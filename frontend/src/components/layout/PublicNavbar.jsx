@@ -22,6 +22,7 @@ const PublicNavbar = () => {
     { href: '/services', label: 'Services' },
     { href: '/projets', label: 'Projets' },
     { href: '/equipe', label: 'Équipe' },
+    { href: '/academie', label: 'aCADemie', branded: true },
     { href: '/contact', label: 'Contact' },
   ];
 
@@ -60,7 +61,9 @@ const PublicNavbar = () => {
                 }`}
                 data-testid={`nav-${link.label.toLowerCase().replace(/\s+/g, '-')}`}
               >
-                {link.label}
+                {link.branded ? (
+                  <span>a<span style={{color: '#FFD537', fontWeight: 700}}>CAD</span>emie</span>
+                ) : link.label}
                 {isActive(link.href) && (
                   <span 
                     className="absolute -bottom-1 left-0 right-0 h-0.5 rounded-full"
@@ -117,7 +120,9 @@ const PublicNavbar = () => {
                   } : {}}
                   onClick={() => setIsOpen(false)}
                 >
-                  {link.label}
+                  {link.branded ? (
+                    <span>a<span style={{color: isActive(link.href) ? '#1D1D1B' : '#FFD537', fontWeight: 700}}>CAD</span>emie</span>
+                  ) : link.label}
                 </Link>
               ))}
               <div className="flex flex-col gap-2 pt-4 px-4 border-t border-white/10 mt-3">
