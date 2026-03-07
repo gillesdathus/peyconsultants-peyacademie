@@ -92,7 +92,8 @@ const PortalLayout = ({ children }) => {
   ];
 
   const adminLinks = [
-    { href: '/portail/utilisateurs', icon: Users, label: 'Utilisateurs' },
+    { href: '/portail/utilisateurs', icon: Users, label: 'Utilisateurs', adminOnly: true },
+    { href: '/cms', icon: Settings, label: 'Gestion du contenu', adminOnly: false },
   ];
 
   const navLinks = isStaff ? staffLinks : clientLinks;
@@ -225,19 +226,22 @@ const PortalLayout = ({ children }) => {
                 </Link>
               ))}
 
-              {isAdmin && (
+              {isStaff && (
                 <>
                   <div className="pt-6 pb-2">
                     <p className="px-4 text-xs font-semibold text-white/40 uppercase tracking-wider">
                       Administration
                     </p>
                   </div>
-                  {adminLinks.map((link) => (
+                  {adminLinks
+                    .filter((link) => !link.adminOnly || isAdmin)
+                    .map((link) => (
                     <Link
                       key={link.href}
                       to={link.href}
                       className={`sidebar-link ${isActive(link.href) ? 'active' : ''}`}
                       onClick={() => setSidebarOpen(false)}
+                      data-testid={`sidebar-admin-${link.label.toLowerCase().replace(/[\s']/g, '-')}`}
                     >
                       <link.icon className="w-5 h-5" />
                       {link.label}

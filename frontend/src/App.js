@@ -17,6 +17,7 @@ import AboutPage from './pages/public/AboutPage';
 import ServicesPage from './pages/public/ServicesPage';
 import ProjectsPage from './pages/public/ProjectsPage';
 import ContactPage from './pages/public/ContactPage';
+import TeamPage from './pages/public/TeamPage';
 
 // Auth Pages
 import LoginPage from './pages/auth/LoginPage';
@@ -78,6 +79,7 @@ function App() {
               <Route path="/a-propos" element={<AboutPage />} />
               <Route path="/services" element={<ServicesPage />} />
               <Route path="/projets" element={<ProjectsPage />} />
+              <Route path="/equipe" element={<TeamPage />} />
               <Route path="/contact" element={<ContactPage />} />
             </Route>
 

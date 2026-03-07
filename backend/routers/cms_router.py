@@ -25,6 +25,13 @@ from utils import get_current_user, require_roles
 
 logger = logging.getLogger("pey-api.cms")
 
+CMS_ALLOWED_ROLES = {"administrateur", "employe"}
+
+def check_cms_access(current_user: dict):
+    """Check if user has CMS access (admin or staff)"""
+    if current_user.get("role") not in CMS_ALLOWED_ROLES:
+        raise HTTPException(status_code=403, detail="Accès non autorisé")
+
 # Create CMS router
 cms_router = APIRouter(prefix="/api/cms", tags=["CMS"])
 cms_public_router = APIRouter(prefix="/api/public", tags=["Public Content"])
@@ -85,7 +92,7 @@ async def update_site_settings(
     current_user: dict = Depends(get_current_user)
 ):
     """Update site settings (Admin only)"""
-    if current_user.get("role") != "administrateur":
+    if current_user.get("role") not in CMS_ALLOWED_ROLES:
         raise HTTPException(status_code=403, detail="Accès non autorisé")
     
     update_data = data.model_dump()
@@ -120,7 +127,7 @@ async def get_public_page(slug: str):
 @cms_router.get("/pages", response_model=List[PageResponse])
 async def list_pages(current_user: dict = Depends(get_current_user)):
     """List all pages (Admin only)"""
-    if current_user.get("role") != "administrateur":
+    if current_user.get("role") not in CMS_ALLOWED_ROLES:
         raise HTTPException(status_code=403, detail="Accès non autorisé")
     
     pages = await db.cms_pages.find().sort("slug", 1).to_list(100)
@@ -130,7 +137,7 @@ async def list_pages(current_user: dict = Depends(get_current_user)):
 @cms_router.get("/pages/{slug}")
 async def get_page_admin(slug: str, current_user: dict = Depends(get_current_user)):
     """Get page by slug (Admin)"""
-    if current_user.get("role") != "administrateur":
+    if current_user.get("role") not in CMS_ALLOWED_ROLES:
         raise HTTPException(status_code=403, detail="Accès non autorisé")
     
     page = await db.cms_pages.find_one({"slug": slug})
@@ -145,7 +152,7 @@ async def create_page(
     current_user: dict = Depends(get_current_user)
 ):
     """Create a new page (Admin only)"""
-    if current_user.get("role") != "administrateur":
+    if current_user.get("role") not in CMS_ALLOWED_ROLES:
         raise HTTPException(status_code=403, detail="Accès non autorisé")
     
     existing = await db.cms_pages.find_one({"slug": data.slug})
@@ -174,7 +181,7 @@ async def update_page(
     current_user: dict = Depends(get_current_user)
 ):
     """Update a page (Admin only)"""
-    if current_user.get("role") != "administrateur":
+    if current_user.get("role") not in CMS_ALLOWED_ROLES:
         raise HTTPException(status_code=403, detail="Accès non autorisé")
     
     page = await db.cms_pages.find_one({"slug": slug})
@@ -198,7 +205,7 @@ async def update_page_section(
     current_user: dict = Depends(get_current_user)
 ):
     """Update a specific section of a page"""
-    if current_user.get("role") != "administrateur":
+    if current_user.get("role") not in CMS_ALLOWED_ROLES:
         raise HTTPException(status_code=403, detail="Accès non autorisé")
     
     page = await db.cms_pages.find_one({"slug": slug})
@@ -229,7 +236,7 @@ async def update_page_section(
 @cms_router.delete("/pages/{slug}")
 async def delete_page(slug: str, current_user: dict = Depends(get_current_user)):
     """Delete a page (Admin only)"""
-    if current_user.get("role") != "administrateur":
+    if current_user.get("role") not in CMS_ALLOWED_ROLES:
         raise HTTPException(status_code=403, detail="Accès non autorisé")
     
     # Prevent deleting core pages
@@ -271,7 +278,7 @@ async def get_public_service(slug: str):
 @cms_router.get("/services", response_model=List[ServiceResponse])
 async def list_services_admin(current_user: dict = Depends(get_current_user)):
     """List all services (Admin)"""
-    if current_user.get("role") != "administrateur":
+    if current_user.get("role") not in CMS_ALLOWED_ROLES:
         raise HTTPException(status_code=403, detail="Accès non autorisé")
     
     services = await db.cms_services.find().sort("order", 1).to_list(100)
@@ -284,7 +291,7 @@ async def create_service(
     current_user: dict = Depends(get_current_user)
 ):
     """Create a new service (Admin only)"""
-    if current_user.get("role") != "administrateur":
+    if current_user.get("role") not in CMS_ALLOWED_ROLES:
         raise HTTPException(status_code=403, detail="Accès non autorisé")
     
     existing = await db.cms_services.find_one({"slug": data.slug})
@@ -308,7 +315,7 @@ async def update_service(
     current_user: dict = Depends(get_current_user)
 ):
     """Update a service (Admin only)"""
-    if current_user.get("role") != "administrateur":
+    if current_user.get("role") not in CMS_ALLOWED_ROLES:
         raise HTTPException(status_code=403, detail="Accès non autorisé")
     
     service = await db.cms_services.find_one({"_id": ObjectId(service_id)})
@@ -330,7 +337,7 @@ async def update_service(
 @cms_router.delete("/services/{service_id}")
 async def delete_service(service_id: str, current_user: dict = Depends(get_current_user)):
     """Delete a service (Admin only)"""
-    if current_user.get("role") != "administrateur":
+    if current_user.get("role") not in CMS_ALLOWED_ROLES:
         raise HTTPException(status_code=403, detail="Accès non autorisé")
     
     result = await db.cms_services.delete_one({"_id": ObjectId(service_id)})
@@ -368,7 +375,7 @@ async def get_public_formation(slug: str):
 @cms_router.get("/formations", response_model=List[FormationResponse])
 async def list_formations_admin(current_user: dict = Depends(get_current_user)):
     """List all formations (Admin)"""
-    if current_user.get("role") != "administrateur":
+    if current_user.get("role") not in CMS_ALLOWED_ROLES:
         raise HTTPException(status_code=403, detail="Accès non autorisé")
     
     formations = await db.cms_formations.find().sort("order", 1).to_list(100)
@@ -381,7 +388,7 @@ async def create_formation(
     current_user: dict = Depends(get_current_user)
 ):
     """Create a new formation (Admin only)"""
-    if current_user.get("role") != "administrateur":
+    if current_user.get("role") not in CMS_ALLOWED_ROLES:
         raise HTTPException(status_code=403, detail="Accès non autorisé")
     
     existing = await db.cms_formations.find_one({"slug": data.slug})
@@ -405,7 +412,7 @@ async def update_formation(
     current_user: dict = Depends(get_current_user)
 ):
     """Update a formation (Admin only)"""
-    if current_user.get("role") != "administrateur":
+    if current_user.get("role") not in CMS_ALLOWED_ROLES:
         raise HTTPException(status_code=403, detail="Accès non autorisé")
     
     formation = await db.cms_formations.find_one({"_id": ObjectId(formation_id)})
@@ -427,7 +434,7 @@ async def update_formation(
 @cms_router.delete("/formations/{formation_id}")
 async def delete_formation(formation_id: str, current_user: dict = Depends(get_current_user)):
     """Delete a formation (Admin only)"""
-    if current_user.get("role") != "administrateur":
+    if current_user.get("role") not in CMS_ALLOWED_ROLES:
         raise HTTPException(status_code=403, detail="Accès non autorisé")
     
     result = await db.cms_formations.delete_one({"_id": ObjectId(formation_id)})
@@ -465,7 +472,7 @@ async def get_public_team_member(slug: str):
 @cms_router.get("/team", response_model=List[TeamMemberResponse])
 async def list_team_admin(current_user: dict = Depends(get_current_user)):
     """List all team members (Admin)"""
-    if current_user.get("role") != "administrateur":
+    if current_user.get("role") not in CMS_ALLOWED_ROLES:
         raise HTTPException(status_code=403, detail="Accès non autorisé")
     
     members = await db.cms_team.find().sort("order", 1).to_list(100)
@@ -478,7 +485,7 @@ async def create_team_member(
     current_user: dict = Depends(get_current_user)
 ):
     """Create a new team member (Admin only)"""
-    if current_user.get("role") != "administrateur":
+    if current_user.get("role") not in CMS_ALLOWED_ROLES:
         raise HTTPException(status_code=403, detail="Accès non autorisé")
     
     existing = await db.cms_team.find_one({"slug": data.slug})
@@ -502,7 +509,7 @@ async def update_team_member(
     current_user: dict = Depends(get_current_user)
 ):
     """Update a team member (Admin only)"""
-    if current_user.get("role") != "administrateur":
+    if current_user.get("role") not in CMS_ALLOWED_ROLES:
         raise HTTPException(status_code=403, detail="Accès non autorisé")
     
     member = await db.cms_team.find_one({"_id": ObjectId(member_id)})
@@ -524,7 +531,7 @@ async def update_team_member(
 @cms_router.delete("/team/{member_id}")
 async def delete_team_member(member_id: str, current_user: dict = Depends(get_current_user)):
     """Delete a team member (Admin only)"""
-    if current_user.get("role") != "administrateur":
+    if current_user.get("role") not in CMS_ALLOWED_ROLES:
         raise HTTPException(status_code=403, detail="Accès non autorisé")
     
     result = await db.cms_team.delete_one({"_id": ObjectId(member_id)})
@@ -564,7 +571,7 @@ async def get_public_project(slug: str):
 @cms_router.get("/projects", response_model=List[PublicProjectResponse])
 async def list_projects_admin(current_user: dict = Depends(get_current_user)):
     """List all public projects (Admin)"""
-    if current_user.get("role") != "administrateur":
+    if current_user.get("role") not in CMS_ALLOWED_ROLES:
         raise HTTPException(status_code=403, detail="Accès non autorisé")
     
     projects = await db.cms_projects.find().sort("order", 1).to_list(100)
@@ -577,7 +584,7 @@ async def create_public_project(
     current_user: dict = Depends(get_current_user)
 ):
     """Create a new public project (Admin only)"""
-    if current_user.get("role") != "administrateur":
+    if current_user.get("role") not in CMS_ALLOWED_ROLES:
         raise HTTPException(status_code=403, detail="Accès non autorisé")
     
     existing = await db.cms_projects.find_one({"slug": data.slug})
@@ -601,7 +608,7 @@ async def update_public_project(
     current_user: dict = Depends(get_current_user)
 ):
     """Update a public project (Admin only)"""
-    if current_user.get("role") != "administrateur":
+    if current_user.get("role") not in CMS_ALLOWED_ROLES:
         raise HTTPException(status_code=403, detail="Accès non autorisé")
     
     project = await db.cms_projects.find_one({"_id": ObjectId(project_id)})
@@ -623,7 +630,7 @@ async def update_public_project(
 @cms_router.delete("/projects/{project_id}")
 async def delete_public_project(project_id: str, current_user: dict = Depends(get_current_user)):
     """Delete a public project (Admin only)"""
-    if current_user.get("role") != "administrateur":
+    if current_user.get("role") not in CMS_ALLOWED_ROLES:
         raise HTTPException(status_code=403, detail="Accès non autorisé")
     
     result = await db.cms_projects.delete_one({"_id": ObjectId(project_id)})
@@ -645,7 +652,7 @@ async def get_public_partners():
 @cms_router.get("/partners", response_model=List[PartnerResponse])
 async def list_partners_admin(current_user: dict = Depends(get_current_user)):
     """List all partners (Admin)"""
-    if current_user.get("role") != "administrateur":
+    if current_user.get("role") not in CMS_ALLOWED_ROLES:
         raise HTTPException(status_code=403, detail="Accès non autorisé")
     
     partners = await db.cms_partners.find().sort("order", 1).to_list(100)
@@ -658,7 +665,7 @@ async def create_partner(
     current_user: dict = Depends(get_current_user)
 ):
     """Create a new partner (Admin only)"""
-    if current_user.get("role") != "administrateur":
+    if current_user.get("role") not in CMS_ALLOWED_ROLES:
         raise HTTPException(status_code=403, detail="Accès non autorisé")
     
     partner_data = data.model_dump()
@@ -674,7 +681,7 @@ async def update_partner(
     current_user: dict = Depends(get_current_user)
 ):
     """Update a partner (Admin only)"""
-    if current_user.get("role") != "administrateur":
+    if current_user.get("role") not in CMS_ALLOWED_ROLES:
         raise HTTPException(status_code=403, detail="Accès non autorisé")
     
     partner = await db.cms_partners.find_one({"_id": ObjectId(partner_id)})
@@ -695,7 +702,7 @@ async def update_partner(
 @cms_router.delete("/partners/{partner_id}")
 async def delete_partner(partner_id: str, current_user: dict = Depends(get_current_user)):
     """Delete a partner (Admin only)"""
-    if current_user.get("role") != "administrateur":
+    if current_user.get("role") not in CMS_ALLOWED_ROLES:
         raise HTTPException(status_code=403, detail="Accès non autorisé")
     
     result = await db.cms_partners.delete_one({"_id": ObjectId(partner_id)})
@@ -715,7 +722,7 @@ async def upload_media(
     current_user: dict = Depends(get_current_user)
 ):
     """Upload a media file (Admin only)"""
-    if current_user.get("role") != "administrateur":
+    if current_user.get("role") not in CMS_ALLOWED_ROLES:
         raise HTTPException(status_code=403, detail="Accès non autorisé")
     
     # Validate file type
@@ -768,7 +775,7 @@ async def list_media(
     current_user: dict = Depends(get_current_user)
 ):
     """List all media files (Admin only)"""
-    if current_user.get("role") != "administrateur":
+    if current_user.get("role") not in CMS_ALLOWED_ROLES:
         raise HTTPException(status_code=403, detail="Accès non autorisé")
     
     query = {}
@@ -782,7 +789,7 @@ async def list_media(
 @cms_router.delete("/media/{media_id}")
 async def delete_media(media_id: str, current_user: dict = Depends(get_current_user)):
     """Delete a media file (Admin only)"""
-    if current_user.get("role") != "administrateur":
+    if current_user.get("role") not in CMS_ALLOWED_ROLES:
         raise HTTPException(status_code=403, detail="Accès non autorisé")
     
     media = await db.cms_media.find_one({"_id": ObjectId(media_id)})
@@ -824,7 +831,7 @@ async def reorder_services(
     current_user: dict = Depends(get_current_user)
 ):
     """Reorder services (Admin only)"""
-    if current_user.get("role") != "administrateur":
+    if current_user.get("role") not in CMS_ALLOWED_ROLES:
         raise HTTPException(status_code=403, detail="Accès non autorisé")
     
     for item in order_data:
@@ -842,7 +849,7 @@ async def reorder_formations(
     current_user: dict = Depends(get_current_user)
 ):
     """Reorder formations (Admin only)"""
-    if current_user.get("role") != "administrateur":
+    if current_user.get("role") not in CMS_ALLOWED_ROLES:
         raise HTTPException(status_code=403, detail="Accès non autorisé")
     
     for item in order_data:
@@ -860,7 +867,7 @@ async def reorder_team(
     current_user: dict = Depends(get_current_user)
 ):
     """Reorder team members (Admin only)"""
-    if current_user.get("role") != "administrateur":
+    if current_user.get("role") not in CMS_ALLOWED_ROLES:
         raise HTTPException(status_code=403, detail="Accès non autorisé")
     
     for item in order_data:

@@ -54,7 +54,7 @@ const CmsSettings = () => {
   });
 
   useEffect(() => {
-    if (user?.role !== 'administrateur') {
+    if (user?.role !== 'administrateur' && user?.role !== 'employe') {
       navigate('/portail');
       return;
     }

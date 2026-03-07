@@ -21,6 +21,7 @@ const PublicNavbar = () => {
     { href: '/a-propos', label: 'À propos' },
     { href: '/services', label: 'Services' },
     { href: '/projets', label: 'Projets' },
+    { href: '/equipe', label: 'Équipe' },
     { href: '/contact', label: 'Contact' },
   ];
 
