@@ -1,84 +1,80 @@
-# PEY Consultants - Portail Client
+# PEY Consultants - Plateforme Web
 
-Application web complète pour PEY Consultants, firme d'ingénierie civile, comprenant un site public et un portail client sécurisé.
+Application web complete pour PEY Consultants, firme d'ingenierie civile, comprenant un site public dynamique, un portail client securise, un CMS integre et une plateforme de formation professionnelle (PEY aCADemie).
 
-## Fonctionnalités
+## Fonctionnalites
 
-### Site Public
-- **Accueil** : Présentation de l'entreprise avec appel à l'action
-- **À propos** : Mission, valeurs, histoire et équipe
-- **Services** : Liste des services d'ingénierie offerts
-- **Projets** : Portfolio des réalisations
-- **Contact** : Formulaire de contact avec sauvegarde en base de données
+### Site Public (CMS)
+- **Accueil** : Presentation de l'entreprise
+- **A propos** : Mission, valeurs, histoire
+- **Services** : Liste des services d'ingenierie
+- **Equipe** : Membres de l'equipe avec profils
+- **Projets** : Portfolio des realisations
+- **Contact** : Formulaire avec selecteur de service/formation
+- Tout le contenu est gere via le CMS integre
 
-### Portail Client Sécurisé
+### PEY aCADemie
+- **Catalogue de formations** : Filtrage par categorie, recherche
+- **Pages detail** : Description, objectifs, programme structure, instructeurs, prix
+- **Inscription en ligne** : Formulaire + paiement Stripe
+- **Dashboard admin** : Gestion formations, categories, instructeurs, inscriptions, paiements
+- **Editeur de programme** : CRUD visuel des sections/modules avec apercu en direct
+- **Architecture LMS** : Schema BD pret pour video, quiz, certificats (futur)
 
-#### Rôles utilisateurs
-- **Administrateur** : Accès complet à toutes les fonctionnalités
-- **Employé** : Gestion des clients, projets et fichiers
-- **Client** : Accès uniquement à ses projets et documents
-
-#### Fonctionnalités
+### Portail Client Securise
 - Tableau de bord avec statistiques
-- Gestion des clients (CRUD)
-- Gestion des projets avec dossiers
-- Téléversement de fichiers par glisser-déposer
-- Versionnement automatique des fichiers
-- Changement de statut des fichiers (En attente, Approuvé, Rejeté, Révision)
-- Journal d'audit complet
-- Système de notifications internes
-- Recherche de fichiers par nom et statut
-- Gestion des utilisateurs (admin uniquement)
+- Gestion des clients et projets
+- Televersement de fichiers avec versionnement
+- Messagerie, commentaires, approbations
+- Journal d'audit, archives, export
+- Recherche globale
+
+### CMS Admin
+- Pages, services, formations, equipe, projets, partenaires
+- Mediatheque avec upload
+- Parametres du site
+- Permissions: administrateur + employe
 
 ## Technologies
 
-- **Frontend** : React 19, Tailwind CSS, Shadcn/UI
-- **Backend** : FastAPI (Python)
-- **Base de données** : MongoDB
+- **Frontend** : React 19, Tailwind CSS, Shadcn/UI, React Router
+- **Backend** : FastAPI (Python), Pydantic
+- **Base de donnees** : MongoDB (Motor async driver)
 - **Authentification** : JWT
-- **Emails** : Resend (optionnel)
+- **Paiements** : Stripe (via emergentintegrations)
+- **Emails** : Resend
 - **Stockage** : Local (compatible S3)
 
 ## Installation
 
-### Prérequis
+### Prerequis
 - Docker et Docker Compose
-- Node.js 20+ (pour développement local)
-- Python 3.11+ (pour développement local)
+- Node.js 20+ (dev local)
+- Python 3.11+ (dev local)
+- MongoDB 6+
 
-### Déploiement avec Docker
+### Deploiement avec Docker
 
-1. Cloner le projet :
 ```bash
 git clone <repository-url>
 cd pey-consultants
-```
 
-2. Configurer les variables d'environnement :
-```bash
-cp .env.example .env
-# Modifier les variables selon vos besoins
-```
+# Configurer les variables d'environnement
+cp backend/.env.example backend/.env
+cp frontend/.env.example frontend/.env
+# Modifier les valeurs dans les fichiers .env
 
-3. Lancer l'application :
-```bash
+# Lancer
 docker-compose up -d
 ```
 
-4. Accéder à l'application :
-- Frontend : http://localhost:3000
-- Backend API : http://localhost:8001/api
-
-### Développement local
+### Developpement local
 
 #### Backend
 ```bash
 cd backend
 python -m venv venv
-source venv/bin/activate  # Linux/Mac
-# ou
-venv\Scripts\activate  # Windows
-
+source venv/bin/activate
 pip install -r requirements.txt
 uvicorn server:app --reload --port 8001
 ```
@@ -97,103 +93,103 @@ yarn start
 MONGO_URL=mongodb://localhost:27017
 DB_NAME=pey_consultants
 JWT_SECRET=votre-secret-jwt-securise
-CORS_ORIGINS=http://localhost:3000
-RESEND_API_KEY=re_votre_cle_api  # Optionnel
+CORS_ORIGINS=https://votre-domaine.com
+RESEND_API_KEY=re_votre_cle
 SENDER_EMAIL=noreply@votredomaine.com
+STRIPE_API_KEY=sk_live_votre_cle
 ```
 
 ### Variables d'environnement Frontend (.env)
 ```env
-REACT_APP_BACKEND_URL=http://localhost:8001
+REACT_APP_BACKEND_URL=https://votre-domaine.com
 ```
 
-## Compte administrateur par défaut
+## Compte administrateur par defaut
 
-À la première exécution, un compte administrateur est automatiquement créé :
 - **Courriel** : admin@peyconsultants.ca
 - **Mot de passe** : Admin123!
 
-⚠️ **Important** : Changez ce mot de passe en production!
-
-## API Endpoints
-
-### Authentification
-- `POST /api/auth/register` - Inscription
-- `POST /api/auth/login` - Connexion
-- `GET /api/auth/me` - Profil utilisateur
-
-### Clients
-- `GET /api/clients` - Liste des clients
-- `POST /api/clients` - Créer un client
-- `GET /api/clients/{id}` - Détails d'un client
-- `PUT /api/clients/{id}` - Modifier un client
-- `DELETE /api/clients/{id}` - Supprimer un client
-
-### Projets
-- `GET /api/projects` - Liste des projets
-- `POST /api/projects` - Créer un projet
-- `GET /api/projects/{id}` - Détails d'un projet
-- `PUT /api/projects/{id}` - Modifier un projet
-- `DELETE /api/projects/{id}` - Supprimer un projet
-
-### Fichiers
-- `POST /api/files/upload` - Téléverser un fichier
-- `GET /api/files/project/{project_id}` - Fichiers d'un projet
-- `GET /api/files/{id}/download` - Télécharger un fichier
-- `PUT /api/files/{id}/status` - Changer le statut
-- `GET /api/files/{id}/history` - Historique du fichier
-- `GET /api/files/search/query` - Rechercher des fichiers
-
-### Dossiers
-- `GET /api/folders/project/{project_id}` - Dossiers d'un projet
-- `POST /api/folders` - Créer un dossier
-- `DELETE /api/folders/{id}` - Supprimer un dossier
-
-### Notifications
-- `GET /api/notifications` - Liste des notifications
-- `GET /api/notifications/unread/count` - Nombre non lues
-- `PUT /api/notifications/{id}/read` - Marquer comme lue
-- `PUT /api/notifications/read-all` - Tout marquer comme lu
-
-### Contact
-- `POST /api/contact` - Soumettre une demande
-- `GET /api/contact` - Liste des demandes (admin/employé)
-- `PUT /api/contact/{id}/traite` - Marquer comme traitée
-
-### Administration
-- `GET /api/admin/dashboard` - Statistiques
-- `GET /api/admin/audit-log` - Journal d'audit
-- `GET /api/admin/users` - Liste des utilisateurs
-- `PUT /api/admin/users/{id}/role` - Changer le rôle
-- `PUT /api/admin/users/{id}/client` - Associer à un client
+> **Important** : Changez ce mot de passe en production!
 
 ## Structure du projet
 
 ```
 /app
 ├── backend/
-│   ├── server.py          # Application FastAPI
-│   ├── requirements.txt   # Dépendances Python
-│   ├── Dockerfile
-│   └── .env
+│   ├── server.py              # API principale FastAPI
+│   ├── config.py              # Configuration centralisee
+│   ├── database.py            # Connexion MongoDB
+│   ├── models/
+│   │   ├── academy_models.py  # Modeles PEY aCADemie
+│   │   ├── cms_models.py      # Modeles CMS
+│   │   ├── schemas.py         # Schemas portail client
+│   │   └── constants.py       # Enums et constantes
+│   ├── routers/
+│   │   ├── academy_router.py  # Routes aCADemie (admin + public)
+│   │   ├── cms_router.py      # Routes CMS (admin + public)
+│   │   └── search_router.py   # Recherche globale
+│   ├── utils/
+│   │   ├── auth.py            # Authentification JWT
+│   │   └── notifications.py   # Systeme de notifications
+│   ├── tests/                 # Tests pytest
+│   ├── scripts/               # Scripts d'initialisation
+│   └── requirements.txt
 ├── frontend/
 │   ├── src/
-│   │   ├── components/    # Composants React
-│   │   ├── pages/         # Pages de l'application
-│   │   ├── context/       # Contextes React (Auth)
-│   │   ├── lib/           # Utilitaires et API
-│   │   └── App.js         # Point d'entrée
+│   │   ├── components/
+│   │   │   ├── academy/       # OutlineEditor, TrainingPreview
+│   │   │   ├── layout/        # Navbar, Footer, Sidebar
+│   │   │   └── ui/            # Shadcn/UI components
+│   │   ├── pages/
+│   │   │   ├── public/        # Pages publiques
+│   │   │   ├── academy/       # Admin aCADemie
+│   │   │   ├── cms/           # Admin CMS
+│   │   │   ├── portal/        # Portail client
+│   │   │   └── auth/          # Connexion/Inscription
+│   │   ├── lib/               # API clients (api.js, cmsApi.js, academyApi.js)
+│   │   ├── context/           # AuthContext, ThemeContext
+│   │   └── App.js
 │   ├── package.json
-│   ├── Dockerfile
-│   └── .env
+│   └── tailwind.config.js
 ├── docker-compose.yml
+├── docker-compose.prod.yml
 └── README.md
 ```
 
+## API Endpoints
+
+### Authentification
+- `POST /api/auth/login` - Connexion
+- `POST /api/auth/register` - Inscription
+- `GET /api/auth/me` - Profil
+
+### CMS Public
+- `GET /api/public/settings` - Parametres du site
+- `GET /api/public/services` - Services
+- `GET /api/public/team` - Equipe
+- `GET /api/public/projects` - Projets
+- `GET /api/public/formations` - Formations CMS
+
+### PEY aCADemie Public
+- `GET /api/public/academy/trainings` - Catalogue
+- `GET /api/public/academy/trainings/{slug}` - Detail formation
+- `GET /api/public/academy/categories` - Categories
+- `POST /api/public/academy/register` - Inscription + paiement
+
+### PEY aCADemie Admin
+- `CRUD /api/academy/trainings` - Formations
+- `CRUD /api/academy/categories` - Categories
+- `CRUD /api/academy/instructors` - Instructeurs
+- `GET/PUT /api/academy/registrations` - Inscriptions
+- `GET/PUT /api/academy/settings` - Parametres
+
+### Portail Client
+- `CRUD /api/clients` - Clients
+- `CRUD /api/projects` - Projets
+- `POST /api/files/upload` - Televersement
+- `CRUD /api/messages` - Messagerie
+- `GET /api/search` - Recherche globale
+
 ## Licence
 
-© 2024 PEY Consultants inc. Tous droits réservés.
-
-## Support
-
-Pour toute question technique, contactez l'équipe de développement.
+(c) 2026 PEY Consultants inc. Tous droits reserves.
