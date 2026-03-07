@@ -13,60 +13,40 @@ Moderniser le site web corporatif de PEY Consultants avec un CMS dynamique et un
 ## Ce qui est implemente
 
 ### CMS (Complete)
-- [x] Backend + Frontend admin CRUD complet (Pages, Services, Formations, Equipe, Projets, Partenaires, Media, Parametres)
-- [x] Pages publiques dynamiques (Accueil, Services, Projets, Contact, A propos, Equipe)
-- [x] Mediatheque avec upload/suppression d'images
-- [x] Recherche globale (/api/search)
-- [x] Permissions CMS (admin + employe)
+- [x] Backend + Frontend admin CRUD complet
+- [x] Pages publiques dynamiques
+- [x] Mediatheque, Recherche globale, Permissions
 
 ### PEY aCADemie (Complete)
-- [x] Page publique immersive /academie avec branding aCADemie (CAD en or)
+- [x] Page publique immersive avec branding aCADemie (CAD en or)
 - [x] Catalogue formations dynamique avec filtres par categorie
-- [x] Page detail formation avec objectifs, programme, instructeurs, prix
-- [x] Formulaire d'inscription avec calcul de prix
-- [x] Integration Stripe (checkout sessions, fallback en cas d'erreur)
-- [x] Page confirmation paiement avec polling status
-- [x] Dashboard admin complet (/academy) avec sidebar
-  - Tableau de bord, Formations CRUD, Categories CRUD, Instructeurs CRUD
-  - Inscriptions (gestion statuts), Paiements, Parametres (General/Stripe/Emails)
-  - Section LMS Futur (structure prete, non activee)
-- [x] Parametres Stripe configurables via dashboard (pk, sk, webhook, mode test/prod)
-- [x] Lien aCADemie dans navbar publique et sidebar portail
-- [x] Tests: Backend 100%, Frontend 100%
+- [x] Page detail formation avec objectifs, programme structure (outline), instructeurs, prix
+- [x] Programmes de cours complets et CRUDables (outlines en BD, pas hardcode)
+- [x] Formulaire d'inscription avec calcul de prix + Stripe checkout
+- [x] Dashboard admin complet (/academy)
+- [x] Parametres Stripe configurables via dashboard
+- [x] Section LMS Futur (structure prete)
 
-### Portail Client (Complete)
-- [x] Gestion projets, fichiers, messages, utilisateurs
-- [x] Recherche globale
-- [x] Integration Resend emails
+### Formulaire de contact
+- [x] Selecteur de service/formation d'interet (services CMS + formations aCADemie + autres options)
 
-## Donnees initiales
-- 4 categories: Ingenierie, Maintenance industrielle, Gestion de projets, Formation technique
-- 4 formations: PCSWMM Avance, Modelisation HEC-RAS, Gestion eaux pluviales, AutoCAD ingenieurs
-- 2 instructeurs: Pierre-Etienne Bherer, Isabelle Cote
-- 6 membres equipe
-
-## Endpoints API cles
-### CMS
-- /api/cms/{services,formations,team,projects,partners,media,settings}
-- /api/public/{services,formations,team,projects,partners,settings}
-
-### Academy
-- /api/academy/{categories,trainings,instructors,registrations,payments,settings}
-- /api/public/academy/{categories,trainings,trainings/{slug},instructors,settings}
-- /api/public/academy/register (POST - inscription + Stripe checkout)
-- /api/public/academy/checkout-status/{session_id}
+### Donnees initiales
+- 4 formations avec programmes detailles (outlines):
+  - PCSWMM Avance (3 jours, 1500$, 3 sections, 13 modules)
+  - Modelisation HEC-RAS (2 jours, 1200$, 2 sections, 8 modules)
+  - Gestion eaux pluviales (1 jour, 650$/promo, 2 sections, 8 modules)
+  - AutoCAD ingenieurs (3 jours, 950$, 3 sections, 13 modules)
 
 ## P1 - Prochaines taches
-- [ ] Ameliorations portail client (barres de progression visuelles)
+- [ ] Ameliorations portail client
 - [ ] Signatures electroniques
 - [ ] Calendrier partage
 
 ## P2 - Backlog
-- [ ] Chat en temps reel (WebSockets)
-- [ ] Internationalisation (i18n)
-- [ ] Migration stockage cloud (AWS S3)
-- [ ] Activation LMS (courses, modules, lessons, videos, resources, certificates, quizzes)
+- [ ] Chat en temps reel
+- [ ] i18n
+- [ ] Migration cloud storage
+- [ ] Activation LMS
 
 ## Identifiants de test
 - Admin: admin@peyconsultants.ca / Admin123!
-- Stripe: sk_test_emergent (env variable)

@@ -6,6 +6,7 @@ import { Label } from '../../components/ui/label';
 import { Card, CardContent, CardHeader, CardTitle } from '../../components/ui/card';
 import { contactAPI } from '../../lib/api';
 import { publicCmsAPI } from '../../lib/cmsApi';
+import { academyPublicAPI } from '../../lib/academyApi';
 import { toast } from 'sonner';
 import {
   Phone,
@@ -24,16 +25,25 @@ const ContactPage = () => {
     email: '',
     telephone: '',
     entreprise: '',
+    service_interet: '',
     message: '',
   });
   const [loading, setLoading] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [settings, setSettings] = useState(null);
+  const [services, setServices] = useState([]);
+  const [trainings, setTrainings] = useState([]);
 
   useEffect(() => {
-    publicCmsAPI.getSettings()
-      .then(res => setSettings(res.data))
-      .catch(() => {});
+    Promise.all([
+      publicCmsAPI.getSettings().catch(() => ({ data: null })),
+      publicCmsAPI.getServices().catch(() => ({ data: [] })),
+      academyPublicAPI.getTrainings().catch(() => ({ data: [] })),
+    ]).then(([s, svc, tr]) => {
+      setSettings(s.data);
+      setServices(svc.data || []);
+      setTrainings(tr.data || []);
+    });
   }, []);
 
   const handleChange = (e) => {
@@ -47,7 +57,7 @@ const ContactPage = () => {
       await contactAPI.submit(formData);
       setSubmitted(true);
       toast.success('Message envoye avec succes!');
-      setFormData({ nom: '', email: '', telephone: '', entreprise: '', message: '' });
+      setFormData({ nom: '', email: '', telephone: '', entreprise: '', service_interet: '', message: '' });
     } catch (error) {
       toast.error(error.response?.data?.detail || "Erreur lors de l'envoi du message");
     } finally {
@@ -225,6 +235,40 @@ const ContactPage = () => {
                             data-testid="contact-entreprise"
                           />
                         </div>
+                      </div>
+                      <div className="space-y-2">
+                        <Label htmlFor="service_interet" className="text-[#1D1D1B]">Service ou formation d'interet</Label>
+                        <select
+                          id="service_interet"
+                          name="service_interet"
+                          value={formData.service_interet}
+                          onChange={handleChange}
+                          className="w-full h-11 px-3 rounded-md border border-input bg-background text-sm"
+                          data-testid="contact-service"
+                        >
+                          <option value="">-- Selectionner un service ou une formation --</option>
+                          {services.length > 0 && (
+                            <optgroup label="Nos services">
+                              {services.map(s => (
+                                <option key={`svc-${s.id}`} value={`Service: ${s.title}`}>{s.title}</option>
+                              ))}
+                            </optgroup>
+                          )}
+                          {trainings.length > 0 && (
+                            <optgroup label="Formations PEY aCADemie">
+                              {trainings.map(t => (
+                                <option key={`tr-${t.id}`} value={`Formation: ${t.title}`}>
+                                  {t.title} {t.price > 0 ? `(${t.promo_price || t.price} $)` : '(Gratuit)'}
+                                </option>
+                              ))}
+                            </optgroup>
+                          )}
+                          <optgroup label="Autre">
+                            <option value="Demande generale">Demande generale</option>
+                            <option value="Formation sur mesure">Formation sur mesure (entreprise)</option>
+                            <option value="Partenariat">Partenariat</option>
+                          </optgroup>
+                        </select>
                       </div>
                       <div className="space-y-2">
                         <Label htmlFor="message" className="text-[#1D1D1B]">Message *</Label>
