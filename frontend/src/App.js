@@ -48,6 +48,7 @@ import CmsTeam from './pages/cms/CmsTeam';
 import CmsProjects from './pages/cms/CmsProjects';
 import CmsPartners from './pages/cms/CmsPartners';
 import CmsMedia from './pages/cms/CmsMedia';
+import CmsPages from './pages/cms/CmsPages';
 import CmsSettings from './pages/cms/CmsSettings';
 
 // Academy Admin Pages
@@ -123,6 +124,7 @@ function App() {
 
             {/* CMS Routes */}
             <Route path="/cms" element={<ProtectedRoute><CmsDashboard /></ProtectedRoute>} />
+            <Route path="/cms/pages" element={<ProtectedRoute><CmsPages /></ProtectedRoute>} />
             <Route path="/cms/services" element={<ProtectedRoute><CmsServices /></ProtectedRoute>} />
             <Route path="/cms/formations" element={<ProtectedRoute><CmsFormations /></ProtectedRoute>} />
             <Route path="/cms/team" element={<ProtectedRoute><CmsTeam /></ProtectedRoute>} />
