@@ -1,57 +1,72 @@
 # PEY Consultants - PRD (Product Requirements Document)
 
-## Énoncé du problème
-Moderniser le site web corporatif de PEY Consultants en remplaçant le contenu statique par un CMS dynamique, permettant au personnel non technique de gérer le contenu du site via un tableau de bord d'administration.
-
-## Personas
-- **Admin PEY**: Personnel non technique qui gère le contenu du site web
-- **Employé PEY**: Personnel qui peut aussi gérer le contenu CMS
-- **Client PEY**: Clients existants qui accèdent au portail client
-- **Visiteur public**: Prospects et visiteurs du site public
+## Enonce du probleme
+Moderniser le site web corporatif de PEY Consultants avec un CMS dynamique et une plateforme de formation professionnelle (PEY aCADemie).
 
 ## Architecture technique
 - **Frontend**: React, React Router, Tailwind CSS, Shadcn UI
 - **Backend**: FastAPI, MongoDB (motor), Pydantic, JWT
-- **CMS**: Architecture headless - React consomme les données via API FastAPI
-- **Intégrations**: Resend (emails)
+- **CMS**: Architecture headless
+- **Paiements**: Stripe via emergentintegrations
+- **Emails**: Resend
 
-## Ce qui est implémenté
+## Ce qui est implemente
 
-### Terminé
-- [x] Backend CMS complet (routers, models, scripts d'initialisation)
-- [x] Frontend CMS admin dashboard avec toutes les sections
-- [x] Pages publiques dynamiques (Accueil, Services, Projets, Contact, À propos, **Équipe**)
-- [x] Médiathèque avec upload/suppression d'images
-- [x] Fichiers média servis via /api/public/media/file/{folder}/{filename}
-- [x] Recherche globale backend (/api/search)
-- [x] Composant GlobalSearch connecté au backend
-- [x] **Page publique Équipe** (/equipe) - charge les membres depuis le CMS
-- [x] **CMS dans le menu portail** - visible pour admin et employé
-- [x] **Permissions CMS** - admin et employé peuvent accéder, clients non
-- [x] Portail client (projets, fichiers, messages, utilisateurs, admin)
-- [x] Intégration Resend pour emails
-- [x] Tests: Backend 87.5-94%, Frontend 100%
+### CMS (Complete)
+- [x] Backend + Frontend admin CRUD complet (Pages, Services, Formations, Equipe, Projets, Partenaires, Media, Parametres)
+- [x] Pages publiques dynamiques (Accueil, Services, Projets, Contact, A propos, Equipe)
+- [x] Mediatheque avec upload/suppression d'images
+- [x] Recherche globale (/api/search)
+- [x] Permissions CMS (admin + employe)
 
-### P1 - Important
-- [ ] Améliorations du portail client (barres de progression visuelles)
-- [ ] Signatures électroniques
-- [ ] Calendrier partagé
+### PEY aCADemie (Complete)
+- [x] Page publique immersive /academie avec branding aCADemie (CAD en or)
+- [x] Catalogue formations dynamique avec filtres par categorie
+- [x] Page detail formation avec objectifs, programme, instructeurs, prix
+- [x] Formulaire d'inscription avec calcul de prix
+- [x] Integration Stripe (checkout sessions, fallback en cas d'erreur)
+- [x] Page confirmation paiement avec polling status
+- [x] Dashboard admin complet (/academy) avec sidebar
+  - Tableau de bord, Formations CRUD, Categories CRUD, Instructeurs CRUD
+  - Inscriptions (gestion statuts), Paiements, Parametres (General/Stripe/Emails)
+  - Section LMS Futur (structure prete, non activee)
+- [x] Parametres Stripe configurables via dashboard (pk, sk, webhook, mode test/prod)
+- [x] Lien aCADemie dans navbar publique et sidebar portail
+- [x] Tests: Backend 100%, Frontend 100%
 
-### P2 - Backlog
-- [ ] Chat en temps réel (WebSockets)
+### Portail Client (Complete)
+- [x] Gestion projets, fichiers, messages, utilisateurs
+- [x] Recherche globale
+- [x] Integration Resend emails
+
+## Donnees initiales
+- 4 categories: Ingenierie, Maintenance industrielle, Gestion de projets, Formation technique
+- 4 formations: PCSWMM Avance, Modelisation HEC-RAS, Gestion eaux pluviales, AutoCAD ingenieurs
+- 2 instructeurs: Pierre-Etienne Bherer, Isabelle Cote
+- 6 membres equipe
+
+## Endpoints API cles
+### CMS
+- /api/cms/{services,formations,team,projects,partners,media,settings}
+- /api/public/{services,formations,team,projects,partners,settings}
+
+### Academy
+- /api/academy/{categories,trainings,instructors,registrations,payments,settings}
+- /api/public/academy/{categories,trainings,trainings/{slug},instructors,settings}
+- /api/public/academy/register (POST - inscription + Stripe checkout)
+- /api/public/academy/checkout-status/{session_id}
+
+## P1 - Prochaines taches
+- [ ] Ameliorations portail client (barres de progression visuelles)
+- [ ] Signatures electroniques
+- [ ] Calendrier partage
+
+## P2 - Backlog
+- [ ] Chat en temps reel (WebSockets)
 - [ ] Internationalisation (i18n)
 - [ ] Migration stockage cloud (AWS S3)
-
-## Endpoints API clés
-- CMS CRUD: /api/cms/{services,formations,team,projects,partners,media,settings}
-- Public: /api/public/{services,formations,team,projects,partners,settings}
-- Média: /api/public/media/file/{folder}/{filename}
-- Recherche: /api/search?q=...
-
-## Permissions CMS
-- `administrateur`: accès complet CMS + gestion utilisateurs
-- `employe`: accès CMS (lecture/écriture contenu)
-- `client`: aucun accès CMS
+- [ ] Activation LMS (courses, modules, lessons, videos, resources, certificates, quizzes)
 
 ## Identifiants de test
 - Admin: admin@peyconsultants.ca / Admin123!
+- Stripe: sk_test_emergent (env variable)
