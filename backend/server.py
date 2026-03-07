@@ -2420,6 +2420,11 @@ app.include_router(export_router)
 app.include_router(leave_router)
 app.include_router(availability_router)
 
+# CMS Routers
+from routers.cms_router import cms_router, cms_public_router
+app.include_router(cms_router)
+app.include_router(cms_public_router)
+
 app.add_middleware(
     CORSMiddleware,
     allow_credentials=True,
@@ -2453,6 +2458,18 @@ async def startup():
     await db.file_comments.create_index("file_id")
     await db.file_approvals.create_index("id", unique=True)
     await db.file_approvals.create_index("file_id")
+    
+    # CMS indexes
+    await db.cms_pages.create_index("slug", unique=True)
+    await db.cms_services.create_index("slug", unique=True)
+    await db.cms_services.create_index("order")
+    await db.cms_formations.create_index("slug", unique=True)
+    await db.cms_formations.create_index("order")
+    await db.cms_team.create_index("slug", unique=True)
+    await db.cms_team.create_index("order")
+    await db.cms_projects.create_index("slug", unique=True)
+    await db.cms_projects.create_index("order")
+    await db.cms_partners.create_index("order")
     
     # Create default admin if not exists
     admin = await db.utilisateurs.find_one({"email": "admin@peyconsultants.ca"}, {"_id": 0})

@@ -38,6 +38,7 @@ import {
   Loader2,
   Check,
   X,
+  LayoutDashboard,
 } from 'lucide-react';
 import { formatDateTime, formatDate, getStatusLabel, getEventTypeLabel } from '../../lib/utils';
 import { toast } from 'sonner';
@@ -537,6 +538,14 @@ const DashboardPage = () => {
                 Demandes de contact
               </Button>
             </Link>
+            {isAdmin && (
+              <Link to="/cms">
+                <Button>
+                  <LayoutDashboard className="w-4 h-4 mr-2" />
+                  Gestion du site web
+                </Button>
+              </Link>
+            )}
           </div>
         </CardContent>
       </Card>

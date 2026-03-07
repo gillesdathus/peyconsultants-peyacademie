@@ -36,6 +36,10 @@ import UsersPage from './pages/portal/UsersPage';
 import MessagesPage from './pages/portal/MessagesPage';
 import ArchivesPage from './pages/portal/ArchivesPage';
 
+// CMS Pages
+import CmsDashboard from './pages/cms/CmsDashboard';
+import CmsServices from './pages/cms/CmsServices';
+
 // Public Layout Wrapper
 const PublicLayout = () => (
   <div className="min-h-screen flex flex-col">
@@ -90,6 +94,10 @@ function App() {
               <Route path="messages" element={<MessagesPage />} />
               <Route path="archives" element={<ArchivesPage />} />
             </Route>
+
+            {/* CMS Routes - Admin Only */}
+            <Route path="/cms" element={<ProtectedRoute><CmsDashboard /></ProtectedRoute>} />
+            <Route path="/cms/services" element={<ProtectedRoute><CmsServices /></ProtectedRoute>} />
           </Routes>
         </BrowserRouter>
         <Toaster position="top-right" richColors />
