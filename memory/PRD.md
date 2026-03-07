@@ -23,6 +23,7 @@ Moderniser le site web corporatif de PEY Consultants avec un CMS dynamique et un
 - [x] Page detail formation avec objectifs, programme structure (outline), instructeurs, prix
 - [x] Programmes de cours complets et CRUDables (outlines en BD, pas hardcode)
 - [x] **CRUD UI pour les programmes (OutlineEditor)** - Editeur visuel avec sections/modules, reordonnement, ajout/suppression
+- [x] **Apercu en direct (TrainingPreview)** - Panneau lateral montrant en temps reel ce que les etudiants verront sur la page publique
 - [x] Formulaire d'inscription avec calcul de prix + Stripe checkout
 - [x] Dashboard admin complet (/academy)
 - [x] Parametres Stripe configurables via dashboard

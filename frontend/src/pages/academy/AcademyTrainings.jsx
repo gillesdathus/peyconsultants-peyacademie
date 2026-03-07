@@ -48,7 +48,7 @@ const AcademyTrainings = () => {
   const openNew = () => { setEditing(null); setForm(emptyForm()); setShowForm(true); };
   const openEdit = (t) => {
     setEditing(t.id);
-    setForm({ ...t, objectives: (t.objectives || []).join('\n'), promo_price: t.promo_price || '', instructor_ids: t.instructor_ids || [], outline: t.outline || [] });
+    setForm({ ...t, objectives: (t.objectives || []).join('\n'), promo_price: t.promo_price ?? '', instructor_ids: t.instructor_ids || [], outline: t.outline || [], seo_title: t.seo_title || '', seo_description: t.seo_description || '', image_url: t.image_url || '', target_audience: t.target_audience || '', prerequisites: t.prerequisites || '', short_description: t.short_description || '', full_description: t.full_description || '', category_id: t.category_id || '' });
     setShowForm(true);
   };
 
