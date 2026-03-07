@@ -217,4 +217,9 @@ export const exportAPI = {
     `${API_URL}/export/project/${projectId}?approved_only=${approvedOnly}`,
 };
 
+// Global Search API
+export const searchAPI = {
+  globalSearch: (query) => api.get(`/search?q=${encodeURIComponent(query)}`),
+};
+
 export default api;

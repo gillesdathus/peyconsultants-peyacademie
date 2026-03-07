@@ -26,6 +26,7 @@ import {
   Eye,
   EyeOff,
   ExternalLink,
+  Image,
 } from 'lucide-react';
 
 const CmsServices = () => {
@@ -36,6 +37,8 @@ const CmsServices = () => {
   const [editingService, setEditingService] = useState(null);
   const [showDialog, setShowDialog] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [mediaList, setMediaList] = useState([]);
+  const [showMediaPicker, setShowMediaPicker] = useState(false);
 
   const iconOptions = ['Droplets', 'Building2', 'Route', 'Trees', 'FileText', 'FolderKanban'];
 
@@ -45,6 +48,7 @@ const CmsServices = () => {
     short_description: '',
     full_description: '',
     icon: 'Droplets',
+    image_url: '',
     bullet_points: [],
     objective: '',
     approaches: [],
@@ -59,6 +63,7 @@ const CmsServices = () => {
       return;
     }
     fetchServices();
+    fetchMedia();
   }, [user, navigate]);
 
   const fetchServices = async () => {
@@ -69,6 +74,15 @@ const CmsServices = () => {
       toast.error('Erreur lors du chargement des services');
     } finally {
       setLoading(false);
+    }
+  };
+
+  const fetchMedia = async () => {
+    try {
+      const response = await adminCmsAPI.listMedia('services');
+      setMediaList(response.data || []);
+    } catch (error) {
+      console.error('Error fetching media:', error);
     }
   };
 
@@ -336,6 +350,29 @@ const CmsServices = () => {
               </div>
 
               <div className="space-y-2">
+                <Label>Image</Label>
+                <div className="flex gap-2">
+                  <Input
+                    value={editingService.image_url || ''}
+                    onChange={(e) => setEditingService({ ...editingService, image_url: e.target.value })}
+                    placeholder="URL de l'image"
+                    className="flex-1"
+                  />
+                  <Button variant="outline" onClick={() => setShowMediaPicker(true)}>
+                    <Image className="w-4 h-4 mr-2" />
+                    Choisir
+                  </Button>
+                </div>
+                {editingService.image_url && (
+                  <img 
+                    src={editingService.image_url} 
+                    alt="Aperçu"
+                    className="w-32 h-24 object-cover rounded mt-2"
+                  />
+                )}
+              </div>
+
+              <div className="space-y-2">
                 <Label>Points clés (un par ligne)</Label>
                 <Textarea
                   value={editingService.bullet_points?.join('\n') || ''}
@@ -376,6 +413,49 @@ const CmsServices = () => {
               {saving && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
               {editingService?.id ? 'Mettre à jour' : 'Créer'}
             </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Media Picker Dialog */}
+      <Dialog open={showMediaPicker} onOpenChange={setShowMediaPicker}>
+        <DialogContent className="max-w-3xl">
+          <DialogHeader>
+            <DialogTitle>Choisir une image</DialogTitle>
+          </DialogHeader>
+          <div className="grid grid-cols-4 gap-4 py-4 max-h-[60vh] overflow-y-auto">
+            {mediaList.filter(m => m.file_type === 'image').map((media) => (
+              <div
+                key={media.id}
+                className="aspect-square bg-neutral-100 rounded overflow-hidden cursor-pointer hover:ring-2 hover:ring-[#F9B438] transition-all"
+                onClick={() => {
+                  setEditingService({ ...editingService, image_url: media.url });
+                  setShowMediaPicker(false);
+                }}
+              >
+                <img
+                  src={media.url}
+                  alt={media.alt_text || media.original_filename}
+                  className="w-full h-full object-cover"
+                />
+              </div>
+            ))}
+            {mediaList.filter(m => m.file_type === 'image').length === 0 && (
+              <p className="col-span-4 text-center text-neutral-500 py-8">
+                Aucune image disponible. Téléversez d'abord des images dans la médiathèque.
+              </p>
+            )}
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setShowMediaPicker(false)}>
+              Annuler
+            </Button>
+            <Link to="/cms/media">
+              <Button>
+                <Plus className="w-4 h-4 mr-2" />
+                Téléverser une image
+              </Button>
+            </Link>
           </DialogFooter>
         </DialogContent>
       </Dialog>

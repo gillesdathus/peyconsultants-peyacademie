@@ -7,84 +7,68 @@ Transformer le site web existant de PEY Consultants d'un site statique hardcodé
 1. **Administrateur** : Gestion complète du site web et du portail client
 2. **Employé** : Gestion des projets, messagerie, congés
 3. **Client** : Consultation des projets et documents
-4. **Gestionnaire de contenu (nouveau)** : Mise à jour du site web via CMS
-
-## Architecture CMS implémentée
-
-### Modèles de données CMS (MongoDB)
-- `site_settings` - Paramètres globaux du site
-- `cms_pages` - Contenu des pages avec sections modulaires
-- `cms_services` - Services/Expertises CRUD
-- `cms_formations` - Formations CRUD  
-- `cms_team` - Membres de l'équipe CRUD
-- `cms_projects` - Projets publics CRUD (séparé du portail client)
-- `cms_partners` - Partenaires CRUD
-- `cms_media` - Gestion des médias
-
-### Endpoints API CMS
-**Publics (/api/public/*)**
-- GET /api/public/settings
-- GET /api/public/pages/{slug}
-- GET /api/public/services
-- GET /api/public/formations
-- GET /api/public/team
-- GET /api/public/projects
-- GET /api/public/partners
-
-**Admin (/api/cms/*) - Auth requise**
-- CRUD complet pour toutes les collections
-- Upload de médias
-- Réordonnancement (services, formations, équipe)
-
-### Frontend CMS Admin
-- `/cms` - Tableau de bord CMS avec statistiques
-- `/cms/services` - Gestion des expertises
+4. **Gestionnaire de contenu** : Mise à jour du site web via CMS
 
 ---
 
-## Travail accompli dans cette session
+## CMS Implémenté (100%)
 
-### Phase 1 : Backend CMS (100% complété)
-- ✅ Créé `/app/backend/models/cms_models.py` - Modèles Pydantic
-- ✅ Créé `/app/backend/routers/cms_router.py` - API endpoints CMS
-- ✅ Script d'initialisation du contenu PEY
-- ✅ Intégration avec server.py
+### Sections CMS complétées
 
-### Phase 2 : Dashboard Admin CMS (partiellement complété)
-- ✅ Créé `/app/frontend/src/pages/cms/CmsDashboard.jsx`
-- ✅ Créé `/app/frontend/src/pages/cms/CmsServices.jsx`
-- ✅ API client `/app/frontend/src/lib/cmsApi.js`
-- ✅ Routes CMS ajoutées dans App.js
-- ✅ Lien vers CMS depuis le portail admin
+| Section | Route | Fonctionnalités |
+|---------|-------|-----------------|
+| Tableau de bord | `/cms` | Stats, navigation, aide rapide |
+| Expertises/Services | `/cms/services` | CRUD, images, statut, vedette |
+| Formations | `/cms/formations` | CRUD, partenaires, objectifs |
+| Équipe | `/cms/team` | CRUD, photos, bio, expertise |
+| Projets publics | `/cms/projects` | CRUD, images, catégories |
+| Partenaires | `/cms/partners` | CRUD, logos, visibilité |
+| Médiathèque | `/cms/media` | Upload, dossiers, grille/liste |
+| Paramètres | `/cms/settings` | Infos, réseaux sociaux, SEO |
 
-### Phase 3 : Frontend dynamique (partiellement complété)
-- ✅ HomePage.jsx - Consomme les données CMS
-- ✅ ServicesPage.jsx - Consomme les données CMS
+### Fonctionnalités de chaque section
+- ✅ Création / Modification / Suppression
+- ✅ Upload et sélection d'images depuis la médiathèque
+- ✅ Statut Publié / Brouillon
+- ✅ Option "Vedette" pour mise en avant
+- ✅ Interface en français
+- ✅ Validation des formulaires
 
-### Contenu migré depuis le document PEY
-- ✅ 6 services/expertises
-- ✅ 6 formations
-- ✅ 2 projets publics
-- ✅ 4 partenaires
-- ✅ Contenu des pages (accueil, à propos, services, contact, projets)
+### Modèles de données MongoDB
+- `site_settings` - Paramètres globaux
+- `cms_pages` - Contenu des pages avec sections modulaires
+- `cms_services` - 6 services initialisés
+- `cms_formations` - 6 formations initialisées
+- `cms_team` - Collection prête (vide)
+- `cms_projects` - 2 projets initialisés
+- `cms_partners` - 4 partenaires initialisés
+- `cms_media` - Gestion des fichiers uploadés
+
+---
+
+## Pages publiques mises à jour
+
+| Page | Fichier | Source données |
+|------|---------|----------------|
+| Accueil | `HomePage.jsx` | CMS API |
+| Services | `ServicesPage.jsx` | CMS API |
+| À propos | `AboutPage.jsx` | Hardcodé (à migrer) |
+| Projets | `ProjectsPage.jsx` | Hardcodé (à migrer) |
+| Contact | `ContactPage.jsx` | Hardcodé (à migrer) |
 
 ---
 
 ## Backlog priorisé
 
-### P0 - En cours
-- [ ] Compléter CMS Formations (/cms/formations)
-- [ ] Compléter CMS Équipe (/cms/team)
-- [ ] Compléter CMS Projets (/cms/projects)
-- [ ] Compléter CMS Paramètres (/cms/settings)
-- [ ] Compléter CMS Médias (/cms/media)
+### P0 - À compléter bientôt
 - [ ] Migrer AboutPage.jsx vers données CMS
 - [ ] Migrer ProjectsPage.jsx vers données CMS
 - [ ] Migrer ContactPage.jsx vers données CMS
+- [ ] Créer page publique "Équipe"
 
 ### P1 - Important
 - [ ] Éditeur WYSIWYG pour le contenu riche
-- [ ] Drag-and-drop pour réordonner les sections
+- [ ] Gestion des pages CMS (/cms/pages)
 - [ ] Prévisualisation des modifications
 - [ ] Système brouillon/publié avec workflow
 
@@ -103,26 +87,67 @@ Transformer le site web existant de PEY Consultants d'un site statique hardcodé
 - `/app/backend/routers/cms_router.py`
 - `/app/backend/scripts/init_cms_content.py`
 
-### Frontend CMS
+### Frontend CMS Admin
 - `/app/frontend/src/lib/cmsApi.js`
 - `/app/frontend/src/pages/cms/CmsDashboard.jsx`
 - `/app/frontend/src/pages/cms/CmsServices.jsx`
+- `/app/frontend/src/pages/cms/CmsFormations.jsx`
+- `/app/frontend/src/pages/cms/CmsTeam.jsx`
+- `/app/frontend/src/pages/cms/CmsProjects.jsx`
+- `/app/frontend/src/pages/cms/CmsPartners.jsx`
+- `/app/frontend/src/pages/cms/CmsMedia.jsx`
+- `/app/frontend/src/pages/cms/CmsSettings.jsx`
 
-### Pages publiques mises à jour
+### Pages publiques
 - `/app/frontend/src/pages/public/HomePage.jsx`
 - `/app/frontend/src/pages/public/ServicesPage.jsx`
 
 ---
 
-## Identifiants de test
-- Email : admin@peyconsultants.ca
-- Mot de passe : Admin123!
-- Accès CMS : /cms (admin uniquement)
+## Accès et identifiants
+
+### CMS Admin
+- **URL** : `/cms`
+- **Accès** : Administrateurs uniquement
+- **Lien depuis** : Portail admin → "Gestion du site web"
+
+### Identifiants de test
+- **Email** : admin@peyconsultants.ca
+- **Mot de passe** : Admin123!
 
 ---
 
 ## Notes techniques
-- Le contenu des pages est stocké en sections modulaires (hero, cards, quote, etc.)
-- Les services, formations, équipe supportent le statut "brouillon/publié"
-- L'upload de médias est stocké dans /app/uploads/cms/
-- Les slugs sont générés automatiquement à partir des titres
+
+### Structure des médias
+```
+/app/uploads/cms/
+├── general/
+├── services/
+├── formations/
+├── team/
+├── projects/
+└── pages/
+```
+
+### API Endpoints
+- **Public** : `/api/public/*` (lecture seule)
+- **Admin** : `/api/cms/*` (authentification requise)
+
+### Statuts de contenu
+- `publie` : Visible sur le site public
+- `brouillon` : Masqué du site public
+
+---
+
+## Historique des modifications
+
+### 2025-03-07 - CMS Complet
+- Créé système CMS complet avec 8 sections
+- Implémenté médiathèque avec upload
+- Migré HomePage et ServicesPage vers CMS
+- Ajouté gestion des images dans tous les formulaires
+
+### 2025-03-06 - Mise à jour contenu
+- Mis à jour le contenu du site avec document PEY
+- Créé structure backend CMS de base

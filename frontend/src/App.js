@@ -39,6 +39,12 @@ import ArchivesPage from './pages/portal/ArchivesPage';
 // CMS Pages
 import CmsDashboard from './pages/cms/CmsDashboard';
 import CmsServices from './pages/cms/CmsServices';
+import CmsFormations from './pages/cms/CmsFormations';
+import CmsTeam from './pages/cms/CmsTeam';
+import CmsProjects from './pages/cms/CmsProjects';
+import CmsPartners from './pages/cms/CmsPartners';
+import CmsMedia from './pages/cms/CmsMedia';
+import CmsSettings from './pages/cms/CmsSettings';
 
 // Public Layout Wrapper
 const PublicLayout = () => (
@@ -98,6 +104,12 @@ function App() {
             {/* CMS Routes - Admin Only */}
             <Route path="/cms" element={<ProtectedRoute><CmsDashboard /></ProtectedRoute>} />
             <Route path="/cms/services" element={<ProtectedRoute><CmsServices /></ProtectedRoute>} />
+            <Route path="/cms/formations" element={<ProtectedRoute><CmsFormations /></ProtectedRoute>} />
+            <Route path="/cms/team" element={<ProtectedRoute><CmsTeam /></ProtectedRoute>} />
+            <Route path="/cms/projects" element={<ProtectedRoute><CmsProjects /></ProtectedRoute>} />
+            <Route path="/cms/partners" element={<ProtectedRoute><CmsPartners /></ProtectedRoute>} />
+            <Route path="/cms/media" element={<ProtectedRoute><CmsMedia /></ProtectedRoute>} />
+            <Route path="/cms/settings" element={<ProtectedRoute><CmsSettings /></ProtectedRoute>} />
           </Routes>
         </BrowserRouter>
         <Toaster position="top-right" richColors />

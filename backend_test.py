@@ -13,7 +13,7 @@ import tempfile
 import os
 
 class PEYConsultantsAPITester:
-    def __init__(self, base_url="https://pey-preview.preview.emergentagent.com"):
+    def __init__(self, base_url="https://pey-cms-preview.preview.emergentagent.com"):
         self.base_url = base_url
         self.token = None
         self.user_data = None

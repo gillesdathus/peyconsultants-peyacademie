@@ -5,6 +5,7 @@ Version modulaire avec imports organisés
 from fastapi import FastAPI, APIRouter, HTTPException, Depends, status, UploadFile, File, Query, BackgroundTasks
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
 from starlette.middleware.base import BaseHTTPMiddleware
 from starlette.requests import Request
 from starlette.responses import RedirectResponse
@@ -2424,6 +2425,14 @@ app.include_router(availability_router)
 from routers.cms_router import cms_router, cms_public_router
 app.include_router(cms_router)
 app.include_router(cms_public_router)
+
+# Search Router
+from routers.search_router import search_router
+app.include_router(search_router)
+
+# Serve uploaded CMS media files
+os.makedirs("/app/uploads/cms", exist_ok=True)
+app.mount("/uploads", StaticFiles(directory="/app/uploads"), name="uploads")
 
 app.add_middleware(
     CORSMiddleware,

@@ -1,10 +1,11 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Button } from '../../components/ui/button';
 import { Input } from '../../components/ui/input';
 import { Textarea } from '../../components/ui/textarea';
 import { Label } from '../../components/ui/label';
 import { Card, CardContent, CardHeader, CardTitle } from '../../components/ui/card';
 import { contactAPI } from '../../lib/api';
+import { publicCmsAPI } from '../../lib/cmsApi';
 import { toast } from 'sonner';
 import {
   Phone,
@@ -27,6 +28,13 @@ const ContactPage = () => {
   });
   const [loading, setLoading] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+  const [settings, setSettings] = useState(null);
+
+  useEffect(() => {
+    publicCmsAPI.getSettings()
+      .then(res => setSettings(res.data))
+      .catch(() => {});
+  }, []);
 
   const handleChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
@@ -35,14 +43,13 @@ const ContactPage = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setLoading(true);
-
     try {
       await contactAPI.submit(formData);
       setSubmitted(true);
-      toast.success('Message envoyé avec succès!');
+      toast.success('Message envoye avec succes!');
       setFormData({ nom: '', email: '', telephone: '', entreprise: '', message: '' });
     } catch (error) {
-      toast.error(error.response?.data?.detail || 'Erreur lors de l\'envoi du message');
+      toast.error(error.response?.data?.detail || "Erreur lors de l'envoi du message");
     } finally {
       setLoading(false);
     }
@@ -52,17 +59,23 @@ const ContactPage = () => {
     {
       icon: MapPin,
       title: 'Adresse',
-      content: 'Montréal, Québec, Canada',
+      content: settings?.address || 'Montreal, Quebec, Canada',
     },
     {
       icon: Mail,
       title: 'Courriel',
-      content: 'info@peyconsultants.ca',
-      href: 'mailto:info@peyconsultants.ca',
+      content: settings?.email || 'info@peyconsultants.ca',
+      href: `mailto:${settings?.email || 'info@peyconsultants.ca'}`,
     },
+    ...(settings?.phone ? [{
+      icon: Phone,
+      title: 'Telephone',
+      content: settings.phone,
+      href: `tel:${settings.phone}`,
+    }] : []),
     {
       icon: Clock,
-      title: 'Heures d\'ouverture',
+      title: "Heures d'ouverture",
       content: 'Lundi - Vendredi\n8h00 - 17h00',
     },
   ];
@@ -78,7 +91,7 @@ const ContactPage = () => {
               Contactez-nous
             </h1>
             <p className="text-xl text-white/70 leading-relaxed animate-fadeIn animation-delay-100">
-              Nous sommes à votre écoute pour discuter de vos projets et répondre à vos questions en gestion des eaux et infrastructures durables.
+              Nous sommes a votre ecoute pour discuter de vos projets et repondre a vos questions en gestion des eaux et infrastructures durables.
             </p>
           </div>
         </div>
@@ -91,13 +104,12 @@ const ContactPage = () => {
             {/* Contact Info */}
             <div className="lg:col-span-1">
               <h2 className="font-heading text-2xl font-bold text-[#1D1D1B] mb-8 section-header">
-                Coordonnées
+                Coordonnees
               </h2>
-              
               <div className="space-y-6 mt-10">
                 {contactInfo.map((item, index) => (
                   <div key={index} className="flex gap-4">
-                    <div 
+                    <div
                       className="w-12 h-12 rounded-xl flex items-center justify-center flex-shrink-0"
                       style={{ background: 'linear-gradient(135deg, rgba(255,213,55,0.15) 0%, rgba(249,180,56,0.15) 100%)' }}
                     >
@@ -117,15 +129,14 @@ const ContactPage = () => {
                 ))}
               </div>
 
-              {/* Quick Info Box */}
-              <div 
+              <div
                 className="mt-10 p-6 rounded-xl"
                 style={{ background: 'linear-gradient(135deg, rgba(255,213,55,0.1) 0%, rgba(249,180,56,0.1) 100%)' }}
               >
                 <MessageSquare className="w-8 h-8 text-[#F9B438] mb-3" />
-                <h3 className="font-semibold text-[#1D1D1B] mb-2">Réponse rapide</h3>
+                <h3 className="font-semibold text-[#1D1D1B] mb-2">Reponse rapide</h3>
                 <p className="text-neutral-600 text-sm">
-                  Nous nous engageons à répondre à toutes les demandes dans un délai de 24 à 48 heures ouvrables.
+                  Nous nous engageons a repondre a toutes les demandes dans un delai de 24 a 48 heures ouvrables.
                 </p>
               </div>
             </div>
@@ -141,22 +152,19 @@ const ContactPage = () => {
                 <CardContent>
                   {submitted ? (
                     <div className="text-center py-12">
-                      <div 
+                      <div
                         className="w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-6"
                         style={{ background: 'linear-gradient(135deg, rgba(255,213,55,0.2) 0%, rgba(249,180,56,0.2) 100%)' }}
                       >
                         <CheckCircle className="w-10 h-10 text-[#F9B438]" />
                       </div>
                       <h3 className="font-heading text-2xl font-semibold text-[#1D1D1B] mb-2">
-                        Message envoyé!
+                        Message envoye!
                       </h3>
                       <p className="text-neutral-600 mb-8 max-w-md mx-auto">
-                        Merci de nous avoir contactés. Notre équipe vous répondra dans les plus brefs délais.
+                        Merci de nous avoir contactes. Notre equipe vous repondra dans les plus brefs delais.
                       </p>
-                      <Button
-                        variant="outline"
-                        onClick={() => setSubmitted(false)}
-                      >
+                      <Button variant="outline" onClick={() => setSubmitted(false)}>
                         Envoyer un autre message
                       </Button>
                     </div>
@@ -191,10 +199,9 @@ const ContactPage = () => {
                           />
                         </div>
                       </div>
-
                       <div className="grid md:grid-cols-2 gap-6">
                         <div className="space-y-2">
-                          <Label htmlFor="telephone" className="text-[#1D1D1B]">Téléphone</Label>
+                          <Label htmlFor="telephone" className="text-[#1D1D1B]">Telephone</Label>
                           <Input
                             id="telephone"
                             name="telephone"
@@ -219,7 +226,6 @@ const ContactPage = () => {
                           />
                         </div>
                       </div>
-
                       <div className="space-y-2">
                         <Label htmlFor="message" className="text-[#1D1D1B]">Message *</Label>
                         <Textarea
@@ -228,12 +234,11 @@ const ContactPage = () => {
                           value={formData.message}
                           onChange={handleChange}
                           required
-                          placeholder="Décrivez votre projet ou vos besoins en gestion des eaux, infrastructures, ou tout autre domaine de notre expertise..."
+                          placeholder="Decrivez votre projet ou vos besoins..."
                           rows={6}
                           data-testid="contact-message"
                         />
                       </div>
-
                       <Button
                         type="submit"
                         className="w-full h-12"
@@ -262,20 +267,22 @@ const ContactPage = () => {
       </section>
 
       {/* Map Section */}
-      <section 
+      <section
         className="h-[300px] relative"
         style={{ background: 'linear-gradient(135deg, rgba(255,213,55,0.1) 0%, rgba(249,180,56,0.1) 100%)' }}
       >
         <div className="absolute inset-0 flex items-center justify-center">
           <div className="text-center">
-            <div 
+            <div
               className="w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4"
               style={{ background: 'linear-gradient(135deg, #FFD537 0%, #F9B438 100%)' }}
             >
               <MapPin className="w-8 h-8 text-[#1D1D1B]" />
             </div>
-            <p className="text-[#1D1D1B] font-heading font-semibold text-lg">Montréal, Québec, Canada</p>
-            <p className="text-neutral-600">Société de génie-conseil basée au Québec</p>
+            <p className="text-[#1D1D1B] font-heading font-semibold text-lg">
+              {settings?.address || 'Montreal, Quebec, Canada'}
+            </p>
+            <p className="text-neutral-600">Societe de genie-conseil basee au Quebec</p>
           </div>
         </div>
       </section>
@@ -284,7 +291,7 @@ const ContactPage = () => {
       <section className="bg-[#1D1D1B] py-12">
         <div className="container-app text-center">
           <p className="text-white/60">
-            Déjà client? <a href="/connexion" className="text-[#FFD537] hover:underline font-medium">Accédez à votre espace client</a>
+            Deja client? <a href="/connexion" className="text-[#FFD537] hover:underline font-medium">Accedez a votre espace client</a>
           </p>
         </div>
       </section>
