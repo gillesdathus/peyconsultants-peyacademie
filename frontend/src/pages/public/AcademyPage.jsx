@@ -120,7 +120,7 @@ const AcademyPage = () => {
       {categories.length > 0 && (
         <section className="py-12" style={{background:'linear-gradient(135deg, rgba(255,213,55,0.08) 0%, rgba(249,180,56,0.08) 100%)'}}>
           <div className="container-app">
-            <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
               {categories.map((cat, i) => (
                 <Card key={cat.id} className="group hover:shadow-lg transition-all cursor-pointer border-none" onClick={() => { setFilter(cat.id); document.getElementById('catalogue')?.scrollIntoView({behavior:'smooth'}); }}>
                   <CardContent className="p-6 text-center">
@@ -160,8 +160,9 @@ const AcademyPage = () => {
                 const MIcon = modeIcon[t.mode] || MapPin;
                 return (
                   <Card key={t.id} className="overflow-hidden group hover:shadow-xl transition-all animate-fadeIn" style={{animationDelay:`${i*80}ms`}} data-testid={`training-card-${t.slug}`}>
-                    <div className="relative h-48 overflow-hidden">
-                      <img src={t.image_url || 'https://images.unsplash.com/photo-1581094794329-c8112a89af12?w=800&fit=crop'} alt={t.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+                    <div className="relative h-48 overflow-hidden" style={{background:'linear-gradient(135deg, #1D1D1B 0%, #2a2a28 100%)'}}>
+                      {t.image_url && <img src={t.image_url} alt={t.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />}
+                      {!t.image_url && <div className="w-full h-full flex items-center justify-center"><GraduationCap className="w-16 h-16 text-[#F9B438]/30" /></div>}
                       <div className="absolute inset-0 bg-gradient-to-t from-[#1D1D1B]/70 to-transparent" />
                       {t.promo_price && <Badge className="absolute top-3 right-3 bg-red-500 text-white">Promo</Badge>}
                       <Badge className="absolute top-3 left-3 text-[#1D1D1B]" style={{background:'linear-gradient(135deg, #FFD537 0%, #F9B438 100%)'}}>
@@ -174,7 +175,8 @@ const AcademyPage = () => {
                       <p className="text-neutral-600 text-sm line-clamp-2 mb-4">{t.short_description}</p>
                       <div className="flex items-center gap-3 text-xs text-neutral-500 mb-4">
                         {t.duration && <span className="flex items-center gap-1"><Clock className="w-3.5 h-3.5" />{t.duration}</span>}
-                        {t.language && <span>{t.language}</span>}
+                        {t.instructors?.[0] && <span className="flex items-center gap-1"><GraduationCap className="w-3.5 h-3.5" />{t.instructors[0].name}</span>}
+                        {t.upcoming_sessions > 0 && <span className="flex items-center gap-1 text-green-600"><Video className="w-3.5 h-3.5" />{t.upcoming_sessions} session(s)</span>}
                       </div>
                       <div className="flex items-center justify-between pt-3 border-t">
                         <div>

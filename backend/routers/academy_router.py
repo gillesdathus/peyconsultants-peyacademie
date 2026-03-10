@@ -1,22 +1,27 @@
 """
 PEY aCADemie - Backend API Router
 Handles all CRUD operations for the academy module
+Including: Categories, Instructors, Trainings, Sessions, Registrations, Certificates, Payments, Settings
 """
 from fastapi import APIRouter, HTTPException, Depends, Query, Request
+from fastapi.responses import FileResponse
 from typing import List, Optional
 from datetime import datetime, timezone
 from bson import ObjectId
 import os
 import logging
+import uuid
 
 from database import db
 from models.academy_models import (
     CategoryCreate, CategoryUpdate, CategoryResponse,
     InstructorCreate, InstructorUpdate, InstructorResponse,
     TrainingCreate, TrainingUpdate, TrainingResponse, TrainingStatus,
+    SessionCreate, SessionUpdate, SessionResponse, SessionStatus,
     RegistrationCreate, RegistrationUpdate, RegistrationResponse, RegistrationStatus,
+    CertificateResponse,
     AcademySettingsUpdate, AcademySettingsResponse, StripeSettings,
-    PaymentStatus,
+    PaymentStatus, PaymentMethod,
 )
 from utils import get_current_user
 
@@ -40,7 +45,8 @@ def serialize_doc(doc):
 def serialize_docs(docs):
     return [serialize_doc(d) for d in docs]
 
-now = lambda: datetime.now(timezone.utc)
+def now():
+    return datetime.now(timezone.utc)
 
 
 # ==================== CATEGORIES ====================
@@ -170,9 +176,69 @@ async def delete_training(training_id: str, current_user: dict = Depends(get_cur
     return {"message": "Formation supprimee"}
 
 
+# ==================== SESSIONS ====================
+
+@academy_router.get("/sessions")
+async def list_sessions(course_id: Optional[str] = None, current_user: dict = Depends(get_current_user)):
+    check_academy_access(current_user)
+    query = {}
+    if course_id:
+        query["course_id"] = course_id
+    docs = await db.academy_sessions.find(query).sort("start_date", 1).to_list(500)
+    results = []
+    for d in docs:
+        d = serialize_doc(d)
+        training = await db.academy_trainings.find_one({"_id": ObjectId(d["course_id"])}) if d.get("course_id") else None
+        d["course_title"] = training["title"] if training else None
+        reg_count = await db.academy_registrations.count_documents({"session_id": d["id"], "status": {"$nin": ["cancelled"]}})
+        d["registered_count"] = reg_count
+        results.append(d)
+    return results
+
+@academy_router.post("/sessions")
+async def create_session(data: SessionCreate, current_user: dict = Depends(get_current_user)):
+    check_academy_access(current_user)
+    training = await db.academy_trainings.find_one({"_id": ObjectId(data.course_id)})
+    if not training:
+        raise HTTPException(404, "Formation non trouvee")
+    doc = data.dict()
+    doc["created_at"] = now()
+    result = await db.academy_sessions.insert_one(doc)
+    doc["id"] = str(result.inserted_id)
+    del doc["_id"]
+    doc["course_title"] = training["title"]
+    doc["registered_count"] = 0
+    return doc
+
+@academy_router.put("/sessions/{session_id}")
+async def update_session(session_id: str, data: SessionUpdate, current_user: dict = Depends(get_current_user)):
+    check_academy_access(current_user)
+    update = {k: v for k, v in data.dict(exclude_unset=True).items()}
+    if not update:
+        raise HTTPException(400, "Aucune donnee")
+    await db.academy_sessions.update_one({"_id": ObjectId(session_id)}, {"$set": update})
+    doc = await db.academy_sessions.find_one({"_id": ObjectId(session_id)})
+    if not doc:
+        raise HTTPException(404, "Session non trouvee")
+    doc = serialize_doc(doc)
+    training = await db.academy_trainings.find_one({"_id": ObjectId(doc["course_id"])}) if doc.get("course_id") else None
+    doc["course_title"] = training["title"] if training else None
+    reg_count = await db.academy_registrations.count_documents({"session_id": doc["id"], "status": {"$nin": ["cancelled"]}})
+    doc["registered_count"] = reg_count
+    return doc
+
+@academy_router.delete("/sessions/{session_id}")
+async def delete_session(session_id: str, current_user: dict = Depends(get_current_user)):
+    check_academy_access(current_user)
+    result = await db.academy_sessions.delete_one({"_id": ObjectId(session_id)})
+    if result.deleted_count == 0:
+        raise HTTPException(404, "Session non trouvee")
+    return {"message": "Session supprimee"}
+
+
 # ==================== REGISTRATIONS ====================
 
-@academy_router.get("/registrations", response_model=List[RegistrationResponse])
+@academy_router.get("/registrations")
 async def list_registrations(
     status: Optional[str] = None,
     current_user: dict = Depends(get_current_user)
@@ -187,6 +253,16 @@ async def list_registrations(
         d = serialize_doc(d)
         training = await db.academy_trainings.find_one({"_id": ObjectId(d["training_id"])}) if d.get("training_id") else None
         d["training_title"] = training["title"] if training else None
+        if d.get("session_id"):
+            session = await db.academy_sessions.find_one({"_id": ObjectId(d["session_id"])})
+            d["session_title"] = session.get("session_title") or session.get("start_date") if session else None
+        else:
+            d["session_title"] = None
+        # Backcompat: ensure first_name/last_name exist
+        if "first_name" not in d and "name" in d:
+            parts = d["name"].split(" ", 1)
+            d["first_name"] = parts[0]
+            d["last_name"] = parts[1] if len(parts) > 1 else ""
         results.append(d)
     return results
 
@@ -208,6 +284,217 @@ async def delete_registration(reg_id: str, current_user: dict = Depends(get_curr
     if result.deleted_count == 0:
         raise HTTPException(404, "Inscription non trouvee")
     return {"message": "Inscription supprimee"}
+
+
+# ==================== CERTIFICATES ====================
+
+@academy_router.get("/certificates")
+async def list_certificates(current_user: dict = Depends(get_current_user)):
+    check_academy_access(current_user)
+    docs = await db.academy_certificates.find().sort("issued_at", -1).to_list(500)
+    return serialize_docs(docs)
+
+@academy_router.post("/certificates/generate/{reg_id}")
+async def generate_certificate(reg_id: str, current_user: dict = Depends(get_current_user)):
+    check_academy_access(current_user)
+    reg = await db.academy_registrations.find_one({"_id": ObjectId(reg_id)})
+    if not reg:
+        raise HTTPException(404, "Inscription non trouvee")
+
+    training = await db.academy_trainings.find_one({"_id": ObjectId(reg["training_id"])})
+    if not training:
+        raise HTTPException(404, "Formation non trouvee")
+
+    # Get instructor name
+    instructor_name = "PEY Consultants"
+    if training.get("instructor_ids"):
+        inst = await db.academy_instructors.find_one({"_id": ObjectId(training["instructor_ids"][0])})
+        if inst:
+            instructor_name = inst["name"]
+            if inst.get("title"):
+                instructor_name = f"{inst['name']}, {inst['title']}"
+
+    participant_name = f"{reg.get('first_name', '')} {reg.get('last_name', '')}".strip()
+    if not participant_name:
+        participant_name = reg.get("name", "Participant")
+
+    session_date = None
+    if reg.get("session_id"):
+        session = await db.academy_sessions.find_one({"_id": ObjectId(reg["session_id"])})
+        if session:
+            session_date = session.get("start_date")
+
+    # Generate PDF
+    cert_id = str(uuid.uuid4())
+    filename = f"certificat_{cert_id}.pdf"
+    filepath = f"/app/uploads/cms/certificates/{filename}"
+    os.makedirs("/app/uploads/cms/certificates", exist_ok=True)
+
+    _generate_certificate_pdf(
+        filepath,
+        participant_name=participant_name,
+        course_title=training["title"],
+        instructor_name=instructor_name,
+        duration_hours=training.get("duration_hours", 7),
+        session_date=session_date or now().strftime("%Y-%m-%d"),
+    )
+
+    cert_url = f"/api/public/media/file/certificates/{filename}"
+
+    cert_doc = {
+        "registration_id": reg_id,
+        "participant_name": participant_name,
+        "course_title": training["title"],
+        "instructor_name": instructor_name,
+        "duration_hours": training.get("duration_hours", 7),
+        "session_date": session_date or now().strftime("%Y-%m-%d"),
+        "certificate_url": cert_url,
+        "issued_at": now(),
+    }
+    result = await db.academy_certificates.insert_one(cert_doc)
+
+    # Mark registration as certificate generated
+    await db.academy_registrations.update_one(
+        {"_id": ObjectId(reg_id)},
+        {"$set": {"certificate_generated": True, "status": RegistrationStatus.COMPLETED.value, "updated_at": now()}}
+    )
+
+    cert_doc["id"] = str(result.inserted_id)
+    del cert_doc["_id"]
+    return cert_doc
+
+@academy_router.delete("/certificates/{cert_id}")
+async def delete_certificate(cert_id: str, current_user: dict = Depends(get_current_user)):
+    check_academy_access(current_user)
+    result = await db.academy_certificates.delete_one({"_id": ObjectId(cert_id)})
+    if result.deleted_count == 0:
+        raise HTTPException(404, "Certificat non trouve")
+    return {"message": "Certificat supprime"}
+
+
+def _generate_certificate_pdf(filepath, participant_name, course_title, instructor_name, duration_hours, session_date):
+    """Generate a professional PEY certificate PDF"""
+    from reportlab.lib.pagesizes import A4, landscape
+    from reportlab.lib.units import cm
+    from reportlab.pdfgen import canvas
+    from reportlab.lib.colors import HexColor
+
+    width, height = landscape(A4)
+    c = canvas.Canvas(filepath, pagesize=landscape(A4))
+
+    # Background
+    c.setFillColor(HexColor("#FAFAFA"))
+    c.rect(0, 0, width, height, fill=1, stroke=0)
+
+    # Gold border
+    gold = HexColor("#F9B438")
+    dark = HexColor("#1D1D1B")
+    c.setStrokeColor(gold)
+    c.setLineWidth(3)
+    c.rect(1.5*cm, 1.5*cm, width - 3*cm, height - 3*cm, fill=0, stroke=1)
+    c.setLineWidth(1)
+    c.rect(1.8*cm, 1.8*cm, width - 3.6*cm, height - 3.6*cm, fill=0, stroke=1)
+
+    # Header - PEY Consultants
+    c.setFont("Helvetica-Bold", 28)
+    c.setFillColor(dark)
+    c.drawCentredString(width/2, height - 3.5*cm, "PEY Consultants")
+
+    c.setFont("Helvetica", 12)
+    c.setFillColor(HexColor("#666666"))
+    c.drawCentredString(width/2, height - 4.3*cm, "Ingenierie civile  |  Hydrologie  |  Hydraulique urbaine")
+
+    # Gold line separator
+    c.setStrokeColor(gold)
+    c.setLineWidth(2)
+    c.line(6*cm, height - 5*cm, width - 6*cm, height - 5*cm)
+
+    # Title
+    c.setFont("Helvetica-Bold", 22)
+    c.setFillColor(gold)
+    c.drawCentredString(width/2, height - 6.2*cm, "ATTESTATION DE PARTICIPATION")
+
+    # Subtitle
+    c.setFont("Helvetica", 13)
+    c.setFillColor(HexColor("#666666"))
+    c.drawCentredString(width/2, height - 7.2*cm, "Formation continue - Ordre des ingenieurs du Quebec (OIQ)")
+
+    # Certifies that
+    c.setFont("Helvetica", 12)
+    c.setFillColor(dark)
+    c.drawCentredString(width/2, height - 8.8*cm, "Certifie que")
+
+    # Participant name
+    c.setFont("Helvetica-Bold", 24)
+    c.setFillColor(dark)
+    c.drawCentredString(width/2, height - 10*cm, participant_name)
+
+    # Gold underline for name
+    name_width = c.stringWidth(participant_name, "Helvetica-Bold", 24)
+    c.setStrokeColor(gold)
+    c.setLineWidth(1.5)
+    c.line(width/2 - name_width/2 - 1*cm, height - 10.3*cm, width/2 + name_width/2 + 1*cm, height - 10.3*cm)
+
+    # Course completion text
+    c.setFont("Helvetica", 12)
+    c.setFillColor(dark)
+    c.drawCentredString(width/2, height - 11.5*cm, "a complete avec succes la formation")
+
+    # Course title
+    c.setFont("Helvetica-Bold", 16)
+    c.setFillColor(dark)
+    # Handle long titles
+    if len(course_title) > 60:
+        lines = []
+        words = course_title.split()
+        line = ""
+        for w in words:
+            if len(line + " " + w) > 55:
+                lines.append(line.strip())
+                line = w
+            else:
+                line = line + " " + w if line else w
+        if line:
+            lines.append(line.strip())
+        y = height - 12.8*cm
+        for line in lines:
+            c.drawCentredString(width/2, y, line)
+            y -= 0.6*cm
+    else:
+        c.drawCentredString(width/2, height - 12.8*cm, course_title)
+
+    # Details row
+    c.setFont("Helvetica", 11)
+    c.setFillColor(HexColor("#666666"))
+    details_y = height - 14.5*cm
+    c.drawCentredString(width/2, details_y, f"Duree : {duration_hours} heures  |  Date : {session_date}  |  Mode : Microsoft Teams")
+
+    # Instructor & signature area
+    sig_y = 3.5*cm
+    c.setFont("Helvetica", 11)
+    c.setFillColor(dark)
+
+    # Left: Instructor
+    c.setStrokeColor(HexColor("#999999"))
+    c.setLineWidth(0.5)
+    c.line(4*cm, sig_y + 0.8*cm, 12*cm, sig_y + 0.8*cm)
+    c.setFont("Helvetica-Bold", 11)
+    c.drawCentredString(8*cm, sig_y + 0.2*cm, instructor_name)
+    c.setFont("Helvetica", 9)
+    c.setFillColor(HexColor("#999999"))
+    c.drawCentredString(8*cm, sig_y - 0.3*cm, "Formateur")
+
+    # Right: PEY Consultants
+    c.setStrokeColor(HexColor("#999999"))
+    c.line(width - 12*cm, sig_y + 0.8*cm, width - 4*cm, sig_y + 0.8*cm)
+    c.setFont("Helvetica-Bold", 11)
+    c.setFillColor(dark)
+    c.drawCentredString(width - 8*cm, sig_y + 0.2*cm, "PEY Consultants inc.")
+    c.setFont("Helvetica", 9)
+    c.setFillColor(HexColor("#999999"))
+    c.drawCentredString(width - 8*cm, sig_y - 0.3*cm, "Organisme de formation")
+
+    c.save()
 
 
 # ==================== PAYMENTS ====================
@@ -249,15 +536,16 @@ def _default_settings():
     return {
         "_id": "main",
         "intro_title": "PEY aCADemie",
-        "intro_text": "Bienvenue a PEY aCADemie, la plateforme de formation professionnelle developpee par PEY Consultants pour les ingenieurs, techniciens et entreprises industrielles.\n\nLe nom aCADemie met en evidence le terme CAD, une reference au Computer-Aided Design, largement utilise dans les domaines de l'ingenierie et de la conception technique.\n\nPEY aCADemie vise a transmettre l'expertise technique et l'experience industrielle de PEY Consultants a travers des formations structurees offertes en presentiel, a distance et, a terme, via une plateforme d'apprentissage en ligne.",
+        "intro_text": "Academie PEY Consultants offre des formations professionnelles en hydrologie, hydraulique urbaine et gestion des eaux pluviales.\n\nNos formations sont structurees pour repondre aux exigences de l'article 5 du Reglement sur la formation continue obligatoire des ingenieurs de l'Ordre des ingenieurs du Quebec (OIQ).\n\nUne attestation de participation est remise a la fin de chaque formation.",
         "hero_image_url": None,
-        "hero_subtitle": "La plateforme de formation professionnelle de PEY Consultants",
+        "hero_subtitle": "Formation professionnelle en ingenierie - OIQ",
         "cta_text": "Explorer les formations",
         "cta_url": "/academie#catalogue",
         "enterprise_section_title": "Formations pour entreprises",
-        "enterprise_section_text": "PEY aCADemie offre des programmes sur mesure pour les entreprises industrielles souhaitant former leurs equipes aux meilleures pratiques en ingenierie et en conception technique.",
+        "enterprise_section_text": "PEY aCADemie offre des programmes sur mesure pour les entreprises et municipalites souhaitant former leurs equipes aux meilleures pratiques en hydrologie et gestion des eaux pluviales.",
         "notification_email": "academie@peyconsultants.ca",
         "stripe_settings": {"publishable_key": "", "secret_key": "", "webhook_secret": "", "mode": "test"},
+        "allow_invoice_payment": True,
         "updated_at": now(),
     }
 
@@ -286,7 +574,6 @@ async def public_trainings(
         query["is_featured"] = True
     docs = await db.academy_trainings.find(query).sort("order", 1).to_list(500)
     results = serialize_docs(docs)
-    # Enrich with category and instructor names
     for r in results:
         if r.get("category_id"):
             try:
@@ -304,6 +591,9 @@ async def public_trainings(
                 except Exception:
                     pass
             r["instructors"] = instructors
+        # Include upcoming sessions count
+        session_count = await db.academy_sessions.count_documents({"course_id": r["id"], "status": {"$in": ["open", "upcoming"]}})
+        r["upcoming_sessions"] = session_count
     return results
 
 @academy_public_router.get("/trainings/{slug}")
@@ -328,6 +618,14 @@ async def public_training_by_slug(slug: str):
             except Exception:
                 pass
         result["instructors"] = instructors
+    # Include upcoming sessions
+    sessions = await db.academy_sessions.find({"course_id": result["id"], "status": {"$in": ["open", "upcoming"]}}).sort("start_date", 1).to_list(50)
+    result["sessions"] = []
+    for s in sessions:
+        s = serialize_doc(s)
+        reg_count = await db.academy_registrations.count_documents({"session_id": s["id"], "status": {"$nin": ["cancelled"]}})
+        s["registered_count"] = reg_count
+        result["sessions"].append(s)
     return result
 
 @academy_public_router.get("/settings")
@@ -336,7 +634,6 @@ async def public_settings():
     if not doc:
         doc = _default_settings()
         await db.academy_settings.insert_one(doc)
-    # Remove sensitive stripe keys from public response
     safe = {
         "intro_title": doc.get("intro_title"),
         "intro_text": doc.get("intro_text"),
@@ -346,6 +643,7 @@ async def public_settings():
         "cta_url": doc.get("cta_url"),
         "enterprise_section_title": doc.get("enterprise_section_title"),
         "enterprise_section_text": doc.get("enterprise_section_text"),
+        "allow_invoice_payment": doc.get("allow_invoice_payment", True),
     }
     return safe
 
@@ -354,38 +652,44 @@ async def public_settings():
 
 @academy_public_router.post("/register")
 async def register_for_training(data: RegistrationCreate, request: Request):
-    """Public endpoint - register and create Stripe checkout"""
+    """Public endpoint - register with Stripe or invoice payment"""
     training = await db.academy_trainings.find_one({"_id": ObjectId(data.training_id), "status": "publie"})
     if not training:
         raise HTTPException(404, "Formation non trouvee")
 
-    # Get price from server (never from frontend)
     price = training.get("promo_price") or training.get("price", 0)
     total = float(price) * data.num_participants
 
-    # Create registration record
     reg = data.dict()
     reg["status"] = RegistrationStatus.PENDING.value
+    reg["payment_status"] = PaymentStatus.PENDING.value
     reg["amount_paid"] = 0.0
     reg["payment_session_id"] = None
+    reg["certificate_generated"] = False
     reg["created_at"] = now()
     reg["updated_at"] = now()
     result = await db.academy_registrations.insert_one(reg)
     reg_id = str(result.inserted_id)
 
-    if total <= 0:
-        # Free training
+    # Invoice payment mode
+    if data.payment_method == PaymentMethod.INVOICE:
         await db.academy_registrations.update_one(
             {"_id": ObjectId(reg_id)},
-            {"$set": {"status": RegistrationStatus.AWAITING_CONTACT.value}}
+            {"$set": {"status": RegistrationStatus.REGISTERED.value, "payment_status": PaymentStatus.INVOICE.value}}
         )
-        return {"registration_id": reg_id, "status": "awaiting_contact", "message": "Inscription enregistree. Nous vous contacterons bientot."}
+        return {"registration_id": reg_id, "status": "registered", "payment_method": "invoice", "message": "Inscription enregistree. Vous recevrez une facture par courriel."}
 
-    # Create Stripe checkout session
+    if total <= 0:
+        await db.academy_registrations.update_one(
+            {"_id": ObjectId(reg_id)},
+            {"$set": {"status": RegistrationStatus.REGISTERED.value}}
+        )
+        return {"registration_id": reg_id, "status": "registered", "message": "Inscription enregistree."}
+
+    # Stripe payment
     try:
         from emergentintegrations.payments.stripe.checkout import StripeCheckout, CheckoutSessionRequest
 
-        # Get stripe key: first from academy settings, then from env
         settings = await db.academy_settings.find_one({"_id": "main"})
         stripe_key = None
         if settings and settings.get("stripe_settings", {}).get("secret_key"):
@@ -393,7 +697,12 @@ async def register_for_training(data: RegistrationCreate, request: Request):
         if not stripe_key:
             stripe_key = os.environ.get("STRIPE_API_KEY")
         if not stripe_key:
-            raise HTTPException(500, "Cle Stripe non configuree")
+            # Fallback to invoice if no stripe key
+            await db.academy_registrations.update_one(
+                {"_id": ObjectId(reg_id)},
+                {"$set": {"status": RegistrationStatus.REGISTERED.value, "payment_status": PaymentStatus.INVOICE.value}}
+            )
+            return {"registration_id": reg_id, "status": "registered", "payment_method": "invoice", "message": "Paiement en ligne non disponible. Vous recevrez une facture."}
 
         host_url = str(request.base_url).rstrip("/")
         webhook_url = f"{host_url}/api/webhook/stripe"
@@ -418,7 +727,6 @@ async def register_for_training(data: RegistrationCreate, request: Request):
         )
         session = await stripe_checkout.create_checkout_session(checkout_req)
 
-        # Create payment transaction record
         await db.payment_transactions.insert_one({
             "session_id": session.session_id,
             "registration_id": reg_id,
@@ -433,7 +741,6 @@ async def register_for_training(data: RegistrationCreate, request: Request):
             "updated_at": now(),
         })
 
-        # Update registration with session ID
         await db.academy_registrations.update_one(
             {"_id": ObjectId(reg_id)},
             {"$set": {"payment_session_id": session.session_id}}
@@ -443,25 +750,23 @@ async def register_for_training(data: RegistrationCreate, request: Request):
 
     except ImportError:
         logger.error("emergentintegrations not installed")
-        raise HTTPException(500, "Module de paiement non disponible")
     except Exception as e:
         logger.error(f"Stripe error: {e}")
-        # Fallback - register without payment
-        await db.academy_registrations.update_one(
-            {"_id": ObjectId(reg_id)},
-            {"$set": {"status": RegistrationStatus.AWAITING_CONTACT.value}}
-        )
-        return {"registration_id": reg_id, "status": "awaiting_contact", "message": "Inscription enregistree. Le paiement sera traite manuellement."}
+
+    # Fallback to invoice
+    await db.academy_registrations.update_one(
+        {"_id": ObjectId(reg_id)},
+        {"$set": {"status": RegistrationStatus.REGISTERED.value, "payment_status": PaymentStatus.INVOICE.value}}
+    )
+    return {"registration_id": reg_id, "status": "registered", "payment_method": "invoice", "message": "Inscription enregistree. Vous recevrez une facture."}
 
 
 @academy_public_router.get("/checkout-status/{session_id}")
 async def checkout_status(session_id: str):
-    """Poll payment status"""
     tx = await db.payment_transactions.find_one({"session_id": session_id})
     if not tx:
         raise HTTPException(404, "Transaction non trouvee")
 
-    # If already paid, return immediately
     if tx.get("payment_status") == "paid":
         return {"status": "complete", "payment_status": "paid", "registration_id": tx.get("registration_id")}
 
@@ -487,7 +792,7 @@ async def checkout_status(session_id: str):
             if tx.get("registration_id"):
                 await db.academy_registrations.update_one(
                     {"_id": ObjectId(tx["registration_id"])},
-                    {"$set": {"status": RegistrationStatus.PAID.value, "amount_paid": float(status.amount_total) / 100.0, "updated_at": now()}}
+                    {"$set": {"status": RegistrationStatus.PAID.value, "payment_status": PaymentStatus.PAID.value, "amount_paid": float(status.amount_total) / 100.0, "updated_at": now()}}
                 )
             return {"status": "complete", "payment_status": "paid", "registration_id": tx.get("registration_id")}
 
@@ -503,3 +808,15 @@ async def checkout_status(session_id: str):
     except Exception as e:
         logger.error(f"Status check error: {e}")
         return {"status": "pending", "payment_status": tx.get("payment_status", "pending")}
+
+# Public sessions for a specific training
+@academy_public_router.get("/sessions/{course_id}")
+async def public_sessions(course_id: str):
+    sessions = await db.academy_sessions.find({"course_id": course_id, "status": {"$in": ["open", "upcoming"]}}).sort("start_date", 1).to_list(50)
+    results = []
+    for s in sessions:
+        s = serialize_doc(s)
+        reg_count = await db.academy_registrations.count_documents({"session_id": s["id"], "status": {"$nin": ["cancelled"]}})
+        s["registered_count"] = reg_count
+        results.append(s)
+    return results

@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { Button } from '../../components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '../../components/ui/card';
+import { Card, CardContent } from '../../components/ui/card';
 import { Badge } from '../../components/ui/badge';
 import { Input } from '../../components/ui/input';
 import { Label } from '../../components/ui/label';
@@ -9,38 +9,46 @@ import { Textarea } from '../../components/ui/textarea';
 import { academyPublicAPI } from '../../lib/academyApi';
 import { toast } from 'sonner';
 import {
-  ArrowLeft, Clock, Users, MapPin, Monitor, Loader2,
+  ArrowLeft, Clock, Users, MapPin, Loader2,
   BookOpen, GraduationCap, Target, ChevronRight, CheckCircle,
-  DollarSign, Globe, CreditCard, Send,
+  Globe, CreditCard, Send, Calendar, Video, Award, FileText, User,
 } from 'lucide-react';
 
-const modeLabel = { presentiel: 'Presentiel', distance: 'A distance', hybride: 'Hybride' };
+const modeLabel = { presentiel: 'Presentiel', distance: 'A distance (Teams)', hybride: 'Hybride' };
 
 const TrainingDetailPage = () => {
   const { slug } = useParams();
   const navigate = useNavigate();
   const [training, setTraining] = useState(null);
+  const [settings, setSettings] = useState(null);
   const [loading, setLoading] = useState(true);
   const [showForm, setShowForm] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [form, setForm] = useState({
-    name: '', email: '', phone: '', company: '', job_title: '',
-    num_participants: 1, preferred_mode: '', preferred_dates: '', comments: '',
+    first_name: '', last_name: '', email: '', phone: '', company: '',
+    professional_order_number: '', num_participants: 1, session_id: '',
+    payment_method: 'stripe', comments: '',
   });
 
   useEffect(() => {
-    academyPublicAPI.getTraining(slug)
-      .then(res => setTraining(res.data))
-      .catch(() => navigate('/academie'))
-      .finally(() => setLoading(false));
+    Promise.all([
+      academyPublicAPI.getTraining(slug),
+      academyPublicAPI.getSettings(),
+    ]).then(([tRes, sRes]) => {
+      setTraining(tRes.data);
+      setSettings(sRes.data);
+    }).catch(() => navigate('/academie'))
+    .finally(() => setLoading(false));
   }, [slug, navigate]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!form.name || !form.email) { toast.error('Nom et courriel requis'); return; }
+    if (!form.first_name || !form.last_name || !form.email) { toast.error('Prenom, nom et courriel requis'); return; }
     setSubmitting(true);
     try {
-      const res = await academyPublicAPI.register({ ...form, training_id: training.id });
+      const payload = { ...form, training_id: training.id };
+      if (!payload.session_id) delete payload.session_id;
+      const res = await academyPublicAPI.register(payload);
       if (res.data.checkout_url) {
         window.location.href = res.data.checkout_url;
       } else {
@@ -56,44 +64,45 @@ const TrainingDetailPage = () => {
   if (!training) return null;
 
   const price = training.promo_price || training.price;
+  const sessions = training.sessions || [];
+  const instructors = training.instructors || [];
 
   return (
     <div data-testid="training-detail-page">
       {/* Hero */}
       <section className="relative bg-[#1D1D1B] py-16 lg:py-20">
-        <div className="absolute inset-0 opacity-15" style={{backgroundImage:`url("${training.image_url}")`,backgroundSize:'cover',backgroundPosition:'center'}} />
+        {training.image_url && <div className="absolute inset-0 opacity-15" style={{backgroundImage:`url("${training.image_url}")`,backgroundSize:'cover',backgroundPosition:'center'}} />}
         <div className="absolute inset-0 bg-gradient-to-r from-[#1D1D1B] via-[#1D1D1B]/95 to-[#1D1D1B]/70" />
-        <div className="container-app relative z-10">
-          <Link to="/academie" className="inline-flex items-center gap-2 text-white/60 hover:text-[#FFD537] mb-6 transition-colors">
-            <ArrowLeft className="w-4 h-4" /> Retour au catalogue
-          </Link>
+        <div className="container mx-auto px-4 max-w-6xl relative z-10">
+          <Link to="/academie" className="inline-flex items-center gap-2 text-white/60 hover:text-[#FFD537] mb-6 transition-colors"><ArrowLeft className="w-4 h-4" /> Retour au catalogue</Link>
           <div className="grid lg:grid-cols-3 gap-8">
             <div className="lg:col-span-2">
               {training.category_name && <Badge className="mb-3 text-[#1D1D1B]" style={{background:'linear-gradient(135deg, #FFD537 0%, #F9B438 100%)'}}>{training.category_name}</Badge>}
               <h1 className="font-heading text-3xl sm:text-4xl font-bold text-white mb-4">{training.title}</h1>
-              <p className="text-xl text-white/70 mb-6">{training.short_description}</p>
+              <p className="text-lg text-white/70 mb-6">{training.short_description}</p>
               <div className="flex flex-wrap gap-4 text-sm text-white/60">
                 {training.duration && <span className="flex items-center gap-1"><Clock className="w-4 h-4" />{training.duration}</span>}
                 <span className="flex items-center gap-1"><MapPin className="w-4 h-4" />{modeLabel[training.mode]}</span>
                 {training.language && <span className="flex items-center gap-1"><Globe className="w-4 h-4" />{training.language}</span>}
+                {training.certification && <span className="flex items-center gap-1"><Award className="w-4 h-4" />{training.certification}</span>}
               </div>
             </div>
-            <Card className="bg-white/10 backdrop-blur-md border-white/20">
+            {/* Price Card */}
+            <Card className="bg-white/10 backdrop-blur-sm border-white/10">
               <CardContent className="p-6 text-center">
-                <div className="mb-4">
-                  {training.promo_price ? (
-                    <><p className="text-4xl font-bold text-[#FFD537]">{training.promo_price.toFixed(0)} $</p><p className="text-white/40 line-through">{training.price.toFixed(0)} $</p></>
-                  ) : training.price > 0 ? (
-                    <p className="text-4xl font-bold text-[#FFD537]">{training.price.toFixed(0)} $</p>
-                  ) : (
-                    <p className="text-4xl font-bold text-green-400">Gratuit</p>
-                  )}
-                  <p className="text-white/50 text-sm mt-1">par participant</p>
-                </div>
-                <Button size="lg" className="w-full mb-3" onClick={() => setShowForm(true)} data-testid="inscription-btn">
-                  <GraduationCap className="w-4 h-4 mr-2" />S'inscrire maintenant
+                {training.promo_price ? (
+                  <><p className="text-4xl font-bold text-[#FFD537]">{training.promo_price} $</p><p className="text-white/40 line-through">{training.price} $</p></>
+                ) : price > 0 ? (
+                  <p className="text-4xl font-bold text-[#FFD537]">{price} $</p>
+                ) : (
+                  <p className="text-4xl font-bold text-green-400">Gratuit</p>
+                )}
+                <p className="text-white/60 text-sm mt-1">par participant + taxes</p>
+                {training.duration_hours && <p className="text-white/40 text-xs mt-2">{training.duration_hours} heures de formation</p>}
+                <Button onClick={() => setShowForm(true)} className="w-full mt-4" style={{background:'linear-gradient(135deg, #FFD537 0%, #F9B438 100%)', color:'#1D1D1B'}} data-testid="register-btn">
+                  <Send className="w-4 h-4 mr-2" />S'inscrire
                 </Button>
-                <p className="text-white/40 text-xs flex items-center justify-center gap-1"><CreditCard className="w-3 h-3" />Paiement securise via Stripe</p>
+                {sessions.length > 0 && <p className="text-[#FFD537] text-xs mt-2">{sessions.length} session(s) disponible(s)</p>}
               </CardContent>
             </Card>
           </div>
@@ -101,110 +110,207 @@ const TrainingDetailPage = () => {
       </section>
 
       {/* Content */}
-      <section className="section-padding bg-white">
-        <div className="container-app">
+      <section className="py-12 bg-white">
+        <div className="container mx-auto px-4 max-w-6xl">
           <div className="grid lg:grid-cols-3 gap-10">
             <div className="lg:col-span-2 space-y-10">
               {/* Description */}
               {training.full_description && (
-                <div><h2 className="font-heading text-2xl font-bold text-[#1D1D1B] mb-4 section-header">Description</h2><div className="mt-8 text-neutral-600 leading-relaxed whitespace-pre-line">{training.full_description}</div></div>
+                <div>
+                  <h2 className="font-heading text-xl font-bold text-[#1D1D1B] mb-4 flex items-center gap-2"><BookOpen className="w-5 h-5 text-[#F9B438]" />Description</h2>
+                  <p className="text-neutral-600 whitespace-pre-line leading-relaxed">{training.full_description}</p>
+                </div>
               )}
+
               {/* Objectives */}
               {training.objectives?.length > 0 && (
                 <div>
-                  <h2 className="font-heading text-2xl font-bold text-[#1D1D1B] mb-4 section-header">Objectifs</h2>
-                  <ul className="mt-8 space-y-3">
+                  <h2 className="font-heading text-xl font-bold text-[#1D1D1B] mb-4 flex items-center gap-2"><Target className="w-5 h-5 text-[#F9B438]" />Objectifs d'apprentissage</h2>
+                  <ul className="space-y-3">
                     {training.objectives.map((obj, i) => (
-                      <li key={i} className="flex items-start gap-3"><CheckCircle className="w-5 h-5 text-[#F9B438] mt-0.5 flex-shrink-0" /><span className="text-neutral-700">{obj}</span></li>
+                      <li key={i} className="flex items-start gap-3"><CheckCircle className="w-5 h-5 text-[#F9B438] mt-0.5 flex-shrink-0" /><span className="text-neutral-600">{obj}</span></li>
                     ))}
                   </ul>
                 </div>
               )}
-              {/* Outline */}
+
+              {/* Programme / Outline */}
               {training.outline?.length > 0 && (
                 <div>
-                  <h2 className="font-heading text-2xl font-bold text-[#1D1D1B] mb-4 section-header">Programme</h2>
-                  <div className="mt-8 space-y-4">
+                  <h2 className="font-heading text-xl font-bold text-[#1D1D1B] mb-4 flex items-center gap-2"><FileText className="w-5 h-5 text-[#F9B438]" />Contenu de la formation</h2>
+                  <div className="space-y-4">
                     {training.outline.map((section, i) => (
-                      <Card key={i}><CardContent className="p-5">
-                        <h3 className="font-semibold text-[#1D1D1B] mb-3 flex items-center gap-2"><span className="w-7 h-7 rounded-full flex items-center justify-center text-sm font-bold text-[#1D1D1B]" style={{background:'linear-gradient(135deg, #FFD537 0%, #F9B438 100%)'}}>{i+1}</span>{section.title}</h3>
-                        {section.items?.length > 0 && <ul className="space-y-2 ml-9">{section.items.map((item, j) => <li key={j} className="flex items-center gap-2 text-sm text-neutral-600"><ChevronRight className="w-3 h-3 text-[#F9B438]" />{item.title}</li>)}</ul>}
-                      </CardContent></Card>
+                      <Card key={i} className="border-l-4 border-l-[#F9B438]">
+                        <CardContent className="p-5">
+                          <h3 className="font-heading font-bold text-[#1D1D1B] mb-3 flex items-center gap-2">
+                            <span className="w-7 h-7 rounded-full flex items-center justify-center text-sm font-bold text-[#1D1D1B] flex-shrink-0" style={{background:'linear-gradient(135deg, #FFD537 0%, #F9B438 100%)'}}>{i + 1}</span>
+                            {section.title}
+                          </h3>
+                          <ul className="space-y-2 ml-9">
+                            {section.items?.map((item, j) => (
+                              <li key={j} className="flex items-start gap-2">
+                                <ChevronRight className="w-4 h-4 text-[#F9B438] mt-0.5 flex-shrink-0" />
+                                <div>
+                                  <span className="text-neutral-700">{item.title}</span>
+                                  {item.description && <p className="text-sm text-neutral-400 mt-0.5">{item.description}</p>}
+                                </div>
+                              </li>
+                            ))}
+                          </ul>
+                        </CardContent>
+                      </Card>
                     ))}
                   </div>
                 </div>
               )}
+
+              {/* Training materials */}
+              {training.training_materials && (
+                <div>
+                  <h2 className="font-heading text-xl font-bold text-[#1D1D1B] mb-4 flex items-center gap-2"><BookOpen className="w-5 h-5 text-[#F9B438]" />Materiel de formation</h2>
+                  <p className="text-neutral-600 whitespace-pre-line">{training.training_materials}</p>
+                </div>
+              )}
             </div>
+
             {/* Sidebar */}
             <div className="space-y-6">
+              {/* Audience */}
               {training.target_audience && (
-                <Card><CardHeader><CardTitle className="text-sm flex items-center gap-2"><Users className="w-4 h-4 text-[#F9B438]" />Public cible</CardTitle></CardHeader><CardContent><p className="text-sm text-neutral-600">{training.target_audience}</p></CardContent></Card>
+                <Card>
+                  <CardContent className="p-5">
+                    <h3 className="font-heading font-bold text-[#1D1D1B] mb-3 flex items-center gap-2"><Users className="w-4 h-4 text-[#F9B438]" />Public cible</h3>
+                    <p className="text-sm text-neutral-600">{training.target_audience}</p>
+                  </CardContent>
+                </Card>
               )}
-              {training.prerequisites && (
-                <Card><CardHeader><CardTitle className="text-sm flex items-center gap-2"><BookOpen className="w-4 h-4 text-[#F9B438]" />Prerequis</CardTitle></CardHeader><CardContent><p className="text-sm text-neutral-600">{training.prerequisites}</p></CardContent></Card>
-              )}
+
               {/* Instructors */}
-              {training.instructors?.length > 0 && (
-                <Card><CardHeader><CardTitle className="text-sm">Formateurs</CardTitle></CardHeader><CardContent className="space-y-3">
-                  {training.instructors.map(inst => (
-                    <div key={inst.id} className="flex items-center gap-3">
-                      {inst.photo_url ? <img src={inst.photo_url} alt={inst.name} className="w-10 h-10 rounded-full object-cover" /> : <div className="w-10 h-10 rounded-full bg-neutral-100 flex items-center justify-center"><Users className="w-5 h-5 text-neutral-400" /></div>}
-                      <div><p className="text-sm font-medium text-[#1D1D1B]">{inst.name}</p>{inst.title && <p className="text-xs text-neutral-500">{inst.title}</p>}</div>
-                    </div>
-                  ))}
-                </CardContent></Card>
+              {instructors.length > 0 && (
+                <Card>
+                  <CardContent className="p-5">
+                    <h3 className="font-heading font-bold text-[#1D1D1B] mb-3 flex items-center gap-2"><GraduationCap className="w-4 h-4 text-[#F9B438]" />Formateur</h3>
+                    {instructors.map(inst => (
+                      <div key={inst.id} className="flex items-center gap-3 mt-3">
+                        {inst.photo_url ? (
+                          <img src={inst.photo_url} alt={inst.name} className="w-12 h-12 rounded-full object-cover" />
+                        ) : (
+                          <div className="w-12 h-12 rounded-full flex items-center justify-center" style={{background:'linear-gradient(135deg, #FFD537 0%, #F9B438 100%)'}}><User className="w-6 h-6 text-[#1D1D1B]" /></div>
+                        )}
+                        <div>
+                          <p className="font-medium text-[#1D1D1B]">{inst.name}</p>
+                          {inst.title && <p className="text-sm text-neutral-400">{inst.title}</p>}
+                          {inst.organization && <p className="text-xs text-neutral-400">{inst.organization}</p>}
+                        </div>
+                      </div>
+                    ))}
+                  </CardContent>
+                </Card>
               )}
-              <Button size="lg" className="w-full" onClick={() => setShowForm(true)} data-testid="sidebar-inscription-btn">S'inscrire</Button>
+
+              {/* Sessions */}
+              {sessions.length > 0 && (
+                <Card className="border-[#F9B438]">
+                  <CardContent className="p-5">
+                    <h3 className="font-heading font-bold text-[#1D1D1B] mb-3 flex items-center gap-2"><Calendar className="w-4 h-4 text-[#F9B438]" />Prochaines sessions</h3>
+                    <div className="space-y-3">
+                      {sessions.map(s => (
+                        <div key={s.id} className="p-3 bg-neutral-50 rounded-lg" data-testid={`session-${s.id}`}>
+                          {s.session_title && <p className="font-medium text-sm text-[#1D1D1B]">{s.session_title}</p>}
+                          <p className="text-sm text-neutral-600">{s.start_date}{s.end_date && s.end_date !== s.start_date ? ` au ${s.end_date}` : ''}</p>
+                          <div className="flex items-center gap-3 mt-1 text-xs text-neutral-400">
+                            <span className="flex items-center gap-1"><Video className="w-3 h-3" />Microsoft Teams</span>
+                            <span className="flex items-center gap-1"><Users className="w-3 h-3" />{s.max_participants - (s.registered_count || 0)} places</span>
+                          </div>
+                          <Button size="sm" className="w-full mt-2" style={{background:'linear-gradient(135deg, #FFD537 0%, #F9B438 100%)', color:'#1D1D1B'}}
+                            onClick={() => { setForm({...form, session_id: s.id}); setShowForm(true); }}>
+                            S'inscrire a cette session
+                          </Button>
+                        </div>
+                      ))}
+                    </div>
+                  </CardContent>
+                </Card>
+              )}
+
+              {/* Certification */}
+              {training.certification && (
+                <Card>
+                  <CardContent className="p-5">
+                    <h3 className="font-heading font-bold text-[#1D1D1B] mb-2 flex items-center gap-2"><Award className="w-4 h-4 text-[#F9B438]" />Certification</h3>
+                    <p className="text-sm text-neutral-600">{training.certification}</p>
+                  </CardContent>
+                </Card>
+              )}
             </div>
           </div>
         </div>
       </section>
 
-      {/* Registration Form Modal */}
+      {/* Registration Modal */}
       {showForm && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-          <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={() => setShowForm(false)} />
-          <Card className="relative w-full max-w-lg max-h-[90vh] overflow-y-auto z-10">
-            <CardHeader>
-              <CardTitle className="font-heading text-xl">Inscription - {training.title}</CardTitle>
-              <p className="text-sm text-neutral-500">{price > 0 ? `${price.toFixed(0)} $ CAD par participant` : 'Gratuit'}</p>
-            </CardHeader>
-            <CardContent>
+          <div className="absolute inset-0 bg-black/50" onClick={() => setShowForm(false)} />
+          <Card className="relative w-full max-w-lg z-10 max-h-[90vh] overflow-y-auto" data-testid="registration-form">
+            <CardContent className="p-6">
+              <h2 className="font-heading text-xl font-bold text-[#1D1D1B] mb-1">Inscription</h2>
+              <p className="text-sm text-neutral-400 mb-6">{training.title}</p>
               <form onSubmit={handleSubmit} className="space-y-4">
                 <div className="grid grid-cols-2 gap-4">
-                  <div className="space-y-1"><Label>Nom complet *</Label><Input value={form.name} onChange={e => setForm({...form, name: e.target.value})} required data-testid="reg-name" /></div>
-                  <div className="space-y-1"><Label>Courriel *</Label><Input type="email" value={form.email} onChange={e => setForm({...form, email: e.target.value})} required data-testid="reg-email" /></div>
+                  <div><Label>Prenom *</Label><Input value={form.first_name} onChange={e => setForm({...form, first_name: e.target.value})} required data-testid="reg-first-name" /></div>
+                  <div><Label>Nom *</Label><Input value={form.last_name} onChange={e => setForm({...form, last_name: e.target.value})} required data-testid="reg-last-name" /></div>
                 </div>
+                <div><Label>Courriel *</Label><Input type="email" value={form.email} onChange={e => setForm({...form, email: e.target.value})} required data-testid="reg-email" /></div>
                 <div className="grid grid-cols-2 gap-4">
-                  <div className="space-y-1"><Label>Telephone</Label><Input value={form.phone} onChange={e => setForm({...form, phone: e.target.value})} data-testid="reg-phone" /></div>
-                  <div className="space-y-1"><Label>Entreprise</Label><Input value={form.company} onChange={e => setForm({...form, company: e.target.value})} data-testid="reg-company" /></div>
+                  <div><Label>Telephone</Label><Input value={form.phone} onChange={e => setForm({...form, phone: e.target.value})} /></div>
+                  <div><Label>Entreprise</Label><Input value={form.company} onChange={e => setForm({...form, company: e.target.value})} /></div>
                 </div>
-                <div className="grid grid-cols-2 gap-4">
-                  <div className="space-y-1"><Label>Poste</Label><Input value={form.job_title} onChange={e => setForm({...form, job_title: e.target.value})} /></div>
-                  <div className="space-y-1"><Label>Nb participants</Label><Input type="number" min={1} value={form.num_participants} onChange={e => setForm({...form, num_participants: parseInt(e.target.value)||1})} data-testid="reg-participants" /></div>
-                </div>
-                <div className="space-y-1">
-                  <Label>Mode prefere</Label>
-                  <select className="w-full h-10 px-3 rounded-md border border-input bg-background text-sm" value={form.preferred_mode} onChange={e => setForm({...form, preferred_mode: e.target.value})}>
-                    <option value="">-- Selectionner --</option>
-                    <option value="presentiel">Presentiel</option>
-                    <option value="distance">A distance</option>
-                    <option value="hybride">Hybride</option>
-                  </select>
-                </div>
-                <div className="space-y-1"><Label>Dates preferees</Label><Input value={form.preferred_dates} onChange={e => setForm({...form, preferred_dates: e.target.value})} placeholder="Ex: Mars 2026" /></div>
-                <div className="space-y-1"><Label>Commentaires</Label><Textarea value={form.comments} onChange={e => setForm({...form, comments: e.target.value})} rows={3} /></div>
-                {price > 0 && form.num_participants > 0 && (
-                  <div className="p-3 rounded-lg" style={{background:'linear-gradient(135deg, rgba(255,213,55,0.1) 0%, rgba(249,180,56,0.1) 100%)'}}>
-                    <p className="text-sm font-medium text-[#1D1D1B]">Total: <span className="text-lg font-bold">{(price * form.num_participants).toFixed(0)} $ CAD</span></p>
-                    <p className="text-xs text-neutral-500">{form.num_participants} participant(s) x {price.toFixed(0)} $</p>
+                <div><Label>No. membre OIQ (optionnel)</Label><Input value={form.professional_order_number} onChange={e => setForm({...form, professional_order_number: e.target.value})} placeholder="Ex: 12345" /></div>
+                <div><Label>Nombre de participants</Label><Input type="number" min="1" value={form.num_participants} onChange={e => setForm({...form, num_participants: parseInt(e.target.value) || 1})} /></div>
+
+                {sessions.length > 0 && (
+                  <div>
+                    <Label>Session</Label>
+                    <select className="w-full h-10 px-3 rounded-md border bg-background text-sm" value={form.session_id} onChange={e => setForm({...form, session_id: e.target.value})} data-testid="reg-session">
+                      <option value="">-- Selectionner une session --</option>
+                      {sessions.map(s => <option key={s.id} value={s.id}>{s.session_title || s.start_date} ({s.max_participants - (s.registered_count || 0)} places)</option>)}
+                    </select>
                   </div>
                 )}
-                <div className="flex gap-3 pt-2">
+
+                {/* Payment method */}
+                <div>
+                  <Label>Mode de paiement</Label>
+                  <div className="grid grid-cols-2 gap-3 mt-1">
+                    <button type="button" onClick={() => setForm({...form, payment_method: 'stripe'})}
+                      className={`p-3 rounded-lg border-2 text-center transition-all ${form.payment_method === 'stripe' ? 'border-[#F9B438] bg-[#F9B438]/5' : 'border-neutral-200 hover:border-neutral-300'}`}
+                      data-testid="payment-stripe">
+                      <CreditCard className="w-5 h-5 mx-auto mb-1 text-[#F9B438]" />
+                      <span className="text-xs font-medium">Carte de credit</span>
+                    </button>
+                    {(settings?.allow_invoice_payment !== false) && (
+                      <button type="button" onClick={() => setForm({...form, payment_method: 'invoice'})}
+                        className={`p-3 rounded-lg border-2 text-center transition-all ${form.payment_method === 'invoice' ? 'border-[#F9B438] bg-[#F9B438]/5' : 'border-neutral-200 hover:border-neutral-300'}`}
+                        data-testid="payment-invoice">
+                        <FileText className="w-5 h-5 mx-auto mb-1 text-[#F9B438]" />
+                        <span className="text-xs font-medium">Facture</span>
+                      </button>
+                    )}
+                  </div>
+                </div>
+
+                <div><Label>Commentaires</Label><Textarea value={form.comments} onChange={e => setForm({...form, comments: e.target.value})} rows={2} placeholder="Questions ou besoins speciaux" /></div>
+
+                {/* Price summary */}
+                <div className="p-3 rounded-lg bg-neutral-50 flex items-center justify-between">
+                  <span className="text-sm text-neutral-600">Total ({form.num_participants} participant{form.num_participants > 1 ? 's' : ''})</span>
+                  <span className="text-lg font-bold text-[#1D1D1B]">{(price * form.num_participants).toFixed(2)} $ <span className="text-xs font-normal text-neutral-400">+ taxes</span></span>
+                </div>
+
+                <div className="flex gap-3">
                   <Button type="button" variant="outline" onClick={() => setShowForm(false)} className="flex-1">Annuler</Button>
-                  <Button type="submit" disabled={submitting} className="flex-1" data-testid="reg-submit">
-                    {submitting ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : <Send className="w-4 h-4 mr-2" />}
-                    {price > 0 ? 'Payer et s\'inscrire' : 'S\'inscrire'}
+                  <Button type="submit" disabled={submitting} className="flex-1" style={{background:'linear-gradient(135deg, #FFD537 0%, #F9B438 100%)', color:'#1D1D1B'}} data-testid="submit-registration">
+                    {submitting ? <Loader2 className="w-4 h-4 animate-spin" /> : <><Send className="w-4 h-4 mr-2" />{form.payment_method === 'stripe' ? 'Payer maintenant' : 'Envoyer inscription'}</>}
                   </Button>
                 </div>
               </form>

@@ -58,6 +58,8 @@ import AcademyCategories from './pages/academy/AcademyCategories';
 import AcademyInstructors from './pages/academy/AcademyInstructors';
 import AcademyRegistrations from './pages/academy/AcademyRegistrations';
 import AcademyPayments from './pages/academy/AcademyPayments';
+import AcademySessions from './pages/academy/AcademySessions';
+import AcademyCertificates from './pages/academy/AcademyCertificates';
 import AcademySettings from './pages/academy/AcademySettings';
 import AcademyLMS from './pages/academy/AcademyLMS';
 
@@ -140,6 +142,8 @@ function App() {
               <Route path="categories" element={<AcademyCategories />} />
               <Route path="instructeurs" element={<AcademyInstructors />} />
               <Route path="inscriptions" element={<AcademyRegistrations />} />
+              <Route path="sessions" element={<AcademySessions />} />
+              <Route path="certificats" element={<AcademyCertificates />} />
               <Route path="paiements" element={<AcademyPayments />} />
               <Route path="parametres" element={<AcademySettings />} />
               <Route path="lms" element={<AcademyLMS />} />

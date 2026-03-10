@@ -5,7 +5,7 @@ import { academyAdminAPI } from '../../lib/academyApi';
 import { Card, CardContent } from '../../components/ui/card';
 import {
   LayoutDashboard, BookOpen, FolderTree, Users, ClipboardList,
-  CreditCard, Settings, GraduationCap, ChevronRight, Video,
+  CreditCard, Settings, GraduationCap, ChevronRight, Video, Calendar, Award,
 } from 'lucide-react';
 
 const AcademieBrand = () => (
@@ -19,7 +19,9 @@ const navItems = [
   { path: '/academy/formations', icon: BookOpen, label: 'Formations' },
   { path: '/academy/categories', icon: FolderTree, label: 'Categories' },
   { path: '/academy/instructeurs', icon: Users, label: 'Instructeurs' },
+  { path: '/academy/sessions', icon: Calendar, label: 'Sessions' },
   { path: '/academy/inscriptions', icon: ClipboardList, label: 'Inscriptions' },
+  { path: '/academy/certificats', icon: Award, label: 'Certificats' },
   { path: '/academy/paiements', icon: CreditCard, label: 'Paiements' },
   { path: '/academy/parametres', icon: Settings, label: 'Parametres' },
   { path: '/academy/lms', icon: Video, label: 'LMS Futur', badge: 'Bientot' },
@@ -87,7 +89,7 @@ const AcademyLayout = () => {
 
 // Dashboard overview
 export const AcademyDashboard = () => {
-  const [stats, setStats] = useState({ trainings: 0, categories: 0, instructors: 0, registrations: 0 });
+  const [stats, setStats] = useState({ trainings: 0, categories: 0, instructors: 0, registrations: 0, sessions: 0, certificates: 0 });
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -96,16 +98,20 @@ export const AcademyDashboard = () => {
       academyAdminAPI.listCategories(),
       academyAdminAPI.listInstructors(),
       academyAdminAPI.listRegistrations(),
-    ]).then(([t, c, i, r]) => {
-      setStats({ trainings: t.data.length, categories: c.data.length, instructors: i.data.length, registrations: r.data.length });
+      academyAdminAPI.listSessions(),
+      academyAdminAPI.listCertificates(),
+    ]).then(([t, c, i, r, s, cert]) => {
+      setStats({ trainings: t.data.length, categories: c.data.length, instructors: i.data.length, registrations: r.data.length, sessions: s.data.length, certificates: cert.data.length });
     }).catch(console.error).finally(() => setLoading(false));
   }, []);
 
   const cards = [
     { label: 'Formations', value: stats.trainings, icon: BookOpen, link: '/academy/formations', color: '#F9B438' },
-    { label: 'Categories', value: stats.categories, icon: FolderTree, link: '/academy/categories', color: '#3b82f6' },
-    { label: 'Instructeurs', value: stats.instructors, icon: Users, link: '/academy/instructeurs', color: '#22c55e' },
+    { label: 'Sessions', value: stats.sessions, icon: Calendar, link: '/academy/sessions', color: '#0ea5e9' },
     { label: 'Inscriptions', value: stats.registrations, icon: ClipboardList, link: '/academy/inscriptions', color: '#a855f7' },
+    { label: 'Certificats', value: stats.certificates, icon: Award, link: '/academy/certificats', color: '#22c55e' },
+    { label: 'Instructeurs', value: stats.instructors, icon: Users, link: '/academy/instructeurs', color: '#f97316' },
+    { label: 'Categories', value: stats.categories, icon: FolderTree, link: '/academy/categories', color: '#3b82f6' },
   ];
 
   return (
@@ -114,7 +120,7 @@ export const AcademyDashboard = () => {
         <h1 className="font-heading text-2xl font-bold text-[#1D1D1B] mb-1">Tableau de bord</h1>
         <p className="text-neutral-500">Vue d'ensemble de PEY aCADemie</p>
       </div>
-      <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+      <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
         {cards.map(c => (
           <Link key={c.label} to={c.link}>
             <Card className="hover:shadow-lg transition-shadow">

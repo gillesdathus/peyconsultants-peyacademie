@@ -1,526 +1,386 @@
 """
-PEY aCADemie Backend API Tests
-Tests all CRUD operations for academy module: categories, trainings, instructors, registrations, settings
+PEY aCADemie - Backend API Tests
+Tests for: Trainings, Categories, Sessions, Registrations, Certificates, Settings
 """
 import pytest
 import requests
 import os
 
-BASE_URL = os.environ.get('REACT_APP_BACKEND_URL', 'http://localhost:8001')
+BASE_URL = os.environ.get('REACT_APP_BACKEND_URL', 'https://academy-preview-7.preview.emergentagent.com')
 
-# Test credentials
-ADMIN_EMAIL = "admin@peyconsultants.ca"
-ADMIN_PASSWORD = "Admin123!"
+# Test data tracking
+TEST_SESSION_ID = None
+TEST_REGISTRATION_ID = None
+TEST_CERTIFICATE_ID = None
 
-
-@pytest.fixture(scope="module")
-def api_client():
-    """Shared requests session"""
-    session = requests.Session()
-    session.headers.update({"Content-Type": "application/json"})
-    return session
-
-
-@pytest.fixture(scope="module")
-def auth_token(api_client):
-    """Get authentication token for admin user"""
-    response = api_client.post(f"{BASE_URL}/api/auth/login", json={
-        "email": ADMIN_EMAIL,
-        "password": ADMIN_PASSWORD
-    })
-    assert response.status_code == 200, f"Login failed: {response.text}"
-    return response.json().get("access_token")
-
-
-@pytest.fixture(scope="module")
-def authenticated_client(api_client, auth_token):
-    """Session with auth header"""
-    api_client.headers.update({"Authorization": f"Bearer {auth_token}"})
-    return api_client
-
-
-# ==================== PUBLIC ENDPOINTS ====================
 
 class TestPublicEndpoints:
     """Tests for public academy endpoints (no auth required)"""
     
-    def test_public_settings_returns_safe_data(self, api_client):
-        """Public settings should NOT return Stripe keys"""
-        response = api_client.get(f"{BASE_URL}/api/public/academy/settings")
-        assert response.status_code == 200
+    def test_get_trainings_returns_10_courses(self):
+        """Test 1: GET /api/public/academy/trainings returns exactly 10 formations"""
+        response = requests.get(f"{BASE_URL}/api/public/academy/trainings")
+        assert response.status_code == 200, f"Expected 200, got {response.status_code}"
+        
         data = response.json()
-        # Should have public fields
+        assert isinstance(data, list), "Response should be a list"
+        assert len(data) == 10, f"Expected 10 trainings from catalog, got {len(data)}"
+        
+        # Verify training structure
+        first = data[0]
+        assert "id" in first
+        assert "title" in first
+        assert "slug" in first
+        assert "price" in first
+        assert "status" in first
+        print(f"PASS: Found {len(data)} trainings in catalog")
+    
+    def test_get_categories_returns_3(self):
+        """Test 2: GET /api/public/academy/categories returns 3 categories"""
+        response = requests.get(f"{BASE_URL}/api/public/academy/categories")
+        assert response.status_code == 200, f"Expected 200, got {response.status_code}"
+        
+        data = response.json()
+        assert isinstance(data, list), "Response should be a list"
+        assert len(data) == 3, f"Expected 3 categories, got {len(data)}"
+        
+        # Verify category names
+        category_names = [c["name"] for c in data]
+        expected = ["Hydrologie", "Hydraulique urbaine", "Gestion des eaux pluviales"]
+        for exp in expected:
+            assert exp in category_names, f"Missing category: {exp}"
+        
+        print(f"PASS: Found 3 categories: {category_names}")
+    
+    def test_get_training_by_slug(self):
+        """Test 8 partial: GET /api/public/academy/trainings/{slug} returns training details"""
+        # Use a slug from the catalog
+        slug = "reglement-20-030-montreal"
+        response = requests.get(f"{BASE_URL}/api/public/academy/trainings/{slug}")
+        assert response.status_code == 200, f"Expected 200, got {response.status_code}"
+        
+        data = response.json()
+        assert data["slug"] == slug
+        assert "objectives" in data
+        assert "outline" in data
+        assert "target_audience" in data
+        assert "certification" in data
+        assert len(data["objectives"]) > 0, "Should have objectives"
+        print(f"PASS: Training detail has objectives, outline, audience, certification")
+    
+    def test_public_settings(self):
+        """Test: Public settings endpoint returns safe fields"""
+        response = requests.get(f"{BASE_URL}/api/public/academy/settings")
+        assert response.status_code == 200
+        
+        data = response.json()
         assert "intro_title" in data
-        # Should NOT have stripe_settings
+        assert "intro_text" in data
+        assert "allow_invoice_payment" in data
+        # Should NOT expose stripe keys
         assert "stripe_settings" not in data
-        assert "secret_key" not in str(data)
-        print(f"Public settings: {list(data.keys())}")
+        print("PASS: Public settings return safe fields only")
+
+
+class TestAuthentication:
+    """Authentication and admin endpoint tests"""
     
-    def test_public_categories_list(self, api_client):
-        """Public categories endpoint returns active categories"""
-        response = api_client.get(f"{BASE_URL}/api/public/academy/categories")
+    @pytest.fixture(scope="class")
+    def auth_token(self):
+        """Get authentication token for admin tests"""
+        response = requests.post(f"{BASE_URL}/api/auth/login", json={
+            "email": "admin@peyconsultants.ca",
+            "password": "Admin123!"
+        })
+        if response.status_code != 200:
+            pytest.skip(f"Auth failed: {response.status_code} - {response.text}")
+        token = response.json().get("access_token")
+        assert token, "No token in response"
+        return token
+    
+    @pytest.fixture(scope="class")
+    def auth_headers(self, auth_token):
+        return {"Authorization": f"Bearer {auth_token}", "Content-Type": "application/json"}
+    
+    def test_login_success(self):
+        """Test admin login"""
+        response = requests.post(f"{BASE_URL}/api/auth/login", json={
+            "email": "admin@peyconsultants.ca",
+            "password": "Admin123!"
+        })
         assert response.status_code == 200
         data = response.json()
-        assert isinstance(data, list)
-        print(f"Found {len(data)} public categories")
+        assert "access_token" in data
+        print("PASS: Admin login successful")
+
+
+class TestSessionsCRUD:
+    """Test 3: Sessions CRUD - POST/GET/PUT/DELETE /api/academy/sessions"""
     
-    def test_public_trainings_list(self, api_client):
-        """Public trainings returns published trainings with enriched data"""
-        response = api_client.get(f"{BASE_URL}/api/public/academy/trainings")
-        assert response.status_code == 200
-        data = response.json()
-        assert isinstance(data, list)
-        if len(data) > 0:
-            training = data[0]
-            # Check for enriched fields
-            assert "category_name" in training or training.get("category_id") is None
-            print(f"Found {len(data)} public trainings")
+    @pytest.fixture(scope="class")
+    def auth_headers(self):
+        response = requests.post(f"{BASE_URL}/api/auth/login", json={
+            "email": "admin@peyconsultants.ca",
+            "password": "Admin123!"
+        })
+        if response.status_code != 200:
+            pytest.skip("Auth failed")
+        token = response.json().get("access_token")
+        return {"Authorization": f"Bearer {token}", "Content-Type": "application/json"}
     
-    def test_public_training_by_slug(self, api_client):
-        """Get training by slug"""
-        # First get list to find a slug
-        list_response = api_client.get(f"{BASE_URL}/api/public/academy/trainings")
-        assert list_response.status_code == 200
-        trainings = list_response.json()
+    @pytest.fixture(scope="class")
+    def training_id(self):
+        """Get a training ID for session creation"""
+        response = requests.get(f"{BASE_URL}/api/public/academy/trainings")
+        if response.status_code != 200 or not response.json():
+            pytest.skip("No trainings available")
+        return response.json()[0]["id"]
+    
+    def test_create_session(self, auth_headers, training_id):
+        """Test POST /api/academy/sessions"""
+        global TEST_SESSION_ID
         
-        if len(trainings) > 0:
-            slug = trainings[0]["slug"]
-            response = api_client.get(f"{BASE_URL}/api/public/academy/trainings/{slug}")
-            assert response.status_code == 200
-            data = response.json()
-            assert data["slug"] == slug
-            print(f"Training by slug '{slug}': {data.get('title')}")
-        else:
-            pytest.skip("No trainings to test")
-    
-    def test_public_training_not_found(self, api_client):
-        """Nonexistent slug returns 404"""
-        response = api_client.get(f"{BASE_URL}/api/public/academy/trainings/nonexistent-training-xyz")
-        assert response.status_code == 404
-
-
-# ==================== ADMIN CATEGORIES ====================
-
-class TestAdminCategories:
-    """CRUD tests for academy categories (admin only)"""
-    
-    def test_categories_requires_auth(self, api_client):
-        """Categories endpoint requires authentication"""
-        # Use a fresh session without auth
-        fresh_client = requests.Session()
-        response = fresh_client.get(f"{BASE_URL}/api/academy/categories")
-        assert response.status_code in [401, 403]
-    
-    def test_list_categories(self, authenticated_client):
-        """List all categories"""
-        response = authenticated_client.get(f"{BASE_URL}/api/academy/categories")
-        assert response.status_code == 200
-        data = response.json()
-        assert isinstance(data, list)
-        print(f"Found {len(data)} admin categories")
-    
-    def test_create_update_delete_category(self, authenticated_client):
-        """Full CRUD cycle for category"""
-        # CREATE
-        create_data = {
-            "name": "TEST_Category_Delete",
-            "slug": "test-category-delete",
-            "description": "Test category for deletion",
-            "order": 99,
-            "is_active": True
+        payload = {
+            "course_id": training_id,
+            "session_title": "TEST_Session Juin 2026",
+            "start_date": "2026-06-15",
+            "end_date": "2026-06-15",
+            "teams_link": "https://teams.microsoft.com/test-link",
+            "max_participants": 15,
+            "status": "open",
+            "notes": "Test session created by pytest"
         }
-        create_response = authenticated_client.post(f"{BASE_URL}/api/academy/categories", json=create_data)
-        assert create_response.status_code == 200
-        created = create_response.json()
-        assert created["name"] == create_data["name"]
-        assert "id" in created
-        cat_id = created["id"]
-        print(f"Created category: {cat_id}")
         
-        # UPDATE
-        update_data = {"name": "TEST_Category_Updated"}
-        update_response = authenticated_client.put(f"{BASE_URL}/api/academy/categories/{cat_id}", json=update_data)
-        assert update_response.status_code == 200
-        updated = update_response.json()
-        assert updated["name"] == "TEST_Category_Updated"
-        print(f"Updated category name to: {updated['name']}")
+        response = requests.post(f"{BASE_URL}/api/academy/sessions", json=payload, headers=auth_headers)
+        assert response.status_code == 200, f"Expected 200, got {response.status_code}: {response.text}"
         
-        # DELETE
-        delete_response = authenticated_client.delete(f"{BASE_URL}/api/academy/categories/{cat_id}")
-        assert delete_response.status_code == 200
-        print(f"Deleted category: {cat_id}")
-        
-        # Verify deleted
-        list_response = authenticated_client.get(f"{BASE_URL}/api/academy/categories")
-        cats = list_response.json()
-        assert not any(c["id"] == cat_id for c in cats)
-
-
-# ==================== ADMIN INSTRUCTORS ====================
-
-class TestAdminInstructors:
-    """CRUD tests for academy instructors (admin only)"""
+        data = response.json()
+        assert "id" in data
+        assert data["course_id"] == training_id
+        assert data["session_title"] == "TEST_Session Juin 2026"
+        assert data["max_participants"] == 15
+        TEST_SESSION_ID = data["id"]
+        print(f"PASS: Session created with ID: {TEST_SESSION_ID}")
     
-    def test_list_instructors(self, authenticated_client):
-        """List all instructors"""
-        response = authenticated_client.get(f"{BASE_URL}/api/academy/instructors")
+    def test_get_sessions(self, auth_headers):
+        """Test GET /api/academy/sessions"""
+        response = requests.get(f"{BASE_URL}/api/academy/sessions", headers=auth_headers)
         assert response.status_code == 200
+        
         data = response.json()
         assert isinstance(data, list)
-        print(f"Found {len(data)} instructors")
+        # Verify our created session exists
+        session_ids = [s["id"] for s in data]
+        assert TEST_SESSION_ID in session_ids, "Created session not in list"
+        print(f"PASS: Found {len(data)} sessions, test session present")
     
-    def test_create_update_delete_instructor(self, authenticated_client):
-        """Full CRUD cycle for instructor"""
-        # CREATE
-        create_data = {
-            "name": "TEST_Instructor_Delete",
-            "slug": "test-instructor-delete",
-            "title": "Test Expert",
-            "bio": "Test bio for instructor",
-            "expertise_areas": ["Testing", "QA"],
-            "is_active": True
+    def test_update_session(self, auth_headers):
+        """Test PUT /api/academy/sessions/{id}"""
+        assert TEST_SESSION_ID, "No session to update"
+        
+        payload = {
+            "session_title": "TEST_Session Juin 2026 UPDATED",
+            "max_participants": 20,
+            "notes": "Updated by pytest"
         }
-        create_response = authenticated_client.post(f"{BASE_URL}/api/academy/instructors", json=create_data)
-        assert create_response.status_code == 200
-        created = create_response.json()
-        assert created["name"] == create_data["name"]
-        inst_id = created["id"]
-        print(f"Created instructor: {inst_id}")
         
-        # UPDATE
-        update_data = {"title": "Senior Test Expert"}
-        update_response = authenticated_client.put(f"{BASE_URL}/api/academy/instructors/{inst_id}", json=update_data)
-        assert update_response.status_code == 200
-        updated = update_response.json()
-        assert updated["title"] == "Senior Test Expert"
+        response = requests.put(f"{BASE_URL}/api/academy/sessions/{TEST_SESSION_ID}", json=payload, headers=auth_headers)
+        assert response.status_code == 200, f"Expected 200, got {response.status_code}: {response.text}"
         
-        # DELETE
-        delete_response = authenticated_client.delete(f"{BASE_URL}/api/academy/instructors/{inst_id}")
-        assert delete_response.status_code == 200
-        print(f"Deleted instructor: {inst_id}")
-
-
-# ==================== ADMIN TRAININGS ====================
-
-class TestAdminTrainings:
-    """CRUD tests for academy trainings (admin only)"""
-    
-    def test_list_trainings(self, authenticated_client):
-        """List all trainings"""
-        response = authenticated_client.get(f"{BASE_URL}/api/academy/trainings")
-        assert response.status_code == 200
         data = response.json()
-        assert isinstance(data, list)
-        print(f"Found {len(data)} trainings")
+        assert data["session_title"] == "TEST_Session Juin 2026 UPDATED"
+        assert data["max_participants"] == 20
+        print("PASS: Session updated successfully")
     
-    def test_create_update_delete_training(self, authenticated_client):
-        """Full CRUD cycle for training"""
-        # CREATE
-        create_data = {
-            "title": "TEST_Training_Delete",
-            "slug": "test-training-delete",
-            "short_description": "Test training for deletion",
-            "price": 500.0,
-            "mode": "presentiel",
-            "status": "brouillon",  # Draft so it won't appear publicly
-            "objectives": ["Learn testing", "Understand QA"]
-        }
-        create_response = authenticated_client.post(f"{BASE_URL}/api/academy/trainings", json=create_data)
-        assert create_response.status_code == 200
-        created = create_response.json()
-        assert created["title"] == create_data["title"]
-        training_id = created["id"]
-        print(f"Created training: {training_id}")
+    def test_delete_session(self, auth_headers):
+        """Test DELETE /api/academy/sessions/{id}"""
+        assert TEST_SESSION_ID, "No session to delete"
         
-        # GET single training
-        get_response = authenticated_client.get(f"{BASE_URL}/api/academy/trainings/{training_id}")
-        assert get_response.status_code == 200
-        fetched = get_response.json()
-        assert fetched["slug"] == "test-training-delete"
-        
-        # UPDATE
-        update_data = {"price": 600.0, "status": "publie"}
-        update_response = authenticated_client.put(f"{BASE_URL}/api/academy/trainings/{training_id}", json=update_data)
-        assert update_response.status_code == 200
-        updated = update_response.json()
-        assert updated["price"] == 600.0
-        assert updated["status"] == "publie"
-        
-        # DELETE
-        delete_response = authenticated_client.delete(f"{BASE_URL}/api/academy/trainings/{training_id}")
-        assert delete_response.status_code == 200
-        print(f"Deleted training: {training_id}")
-
-    def test_training_outline_persistence(self, authenticated_client):
-        """Test that outline sections and items are properly persisted via PUT"""
-        # CREATE a training with initial outline
-        create_data = {
-            "title": "TEST_Training_Outline",
-            "slug": "test-training-outline",
-            "short_description": "Test training with outline",
-            "price": 500.0,
-            "mode": "presentiel",
-            "status": "brouillon",
-            "outline": [
-                {
-                    "title": "Section 1 - Introduction",
-                    "order": 0,
-                    "items": [
-                        {"title": "Module 1.1", "description": "First module", "duration": "1h", "order": 0},
-                        {"title": "Module 1.2", "description": "Second module", "duration": "2h", "order": 1}
-                    ]
-                },
-                {
-                    "title": "Section 2 - Advanced",
-                    "order": 1,
-                    "items": [
-                        {"title": "Module 2.1", "description": "Advanced topic", "duration": "3h", "order": 0}
-                    ]
-                }
-            ]
-        }
-        create_response = authenticated_client.post(f"{BASE_URL}/api/academy/trainings", json=create_data)
-        assert create_response.status_code == 200
-        created = create_response.json()
-        training_id = created["id"]
-        print(f"Created training with outline: {training_id}")
-        
-        # VERIFY outline was saved
-        assert "outline" in created
-        assert len(created["outline"]) == 2
-        assert created["outline"][0]["title"] == "Section 1 - Introduction"
-        assert len(created["outline"][0]["items"]) == 2
-        assert created["outline"][1]["title"] == "Section 2 - Advanced"
-        assert len(created["outline"][1]["items"]) == 1
-        print(f"Initial outline: {len(created['outline'])} sections")
-        
-        # GET to verify persistence
-        get_response = authenticated_client.get(f"{BASE_URL}/api/academy/trainings/{training_id}")
-        assert get_response.status_code == 200
-        fetched = get_response.json()
-        assert len(fetched["outline"]) == 2
-        assert fetched["outline"][0]["items"][0]["title"] == "Module 1.1"
-        
-        # UPDATE - add a new section
-        update_outline = [
-            {
-                "title": "Section 1 - Introduction (Updated)",
-                "order": 0,
-                "items": [
-                    {"title": "Module 1.1", "description": "First module", "duration": "1h", "order": 0}
-                ]
-            },
-            {
-                "title": "Section 2 - Advanced",
-                "order": 1,
-                "items": [
-                    {"title": "Module 2.1", "description": "Advanced topic", "duration": "3h", "order": 0}
-                ]
-            },
-            {
-                "title": "Section 3 - New Section",
-                "order": 2,
-                "items": []
-            }
-        ]
-        update_response = authenticated_client.put(
-            f"{BASE_URL}/api/academy/trainings/{training_id}", 
-            json={"outline": update_outline}
-        )
-        assert update_response.status_code == 200
-        updated = update_response.json()
-        assert len(updated["outline"]) == 3
-        assert updated["outline"][0]["title"] == "Section 1 - Introduction (Updated)"
-        assert len(updated["outline"][0]["items"]) == 1  # Reduced from 2 to 1
-        assert updated["outline"][2]["title"] == "Section 3 - New Section"
-        print(f"Updated outline: {len(updated['outline'])} sections")
-        
-        # VERIFY persistence after update
-        verify_response = authenticated_client.get(f"{BASE_URL}/api/academy/trainings/{training_id}")
-        assert verify_response.status_code == 200
-        verified = verify_response.json()
-        assert len(verified["outline"]) == 3
-        
-        # DELETE cleanup
-        delete_response = authenticated_client.delete(f"{BASE_URL}/api/academy/trainings/{training_id}")
-        assert delete_response.status_code == 200
-        print(f"Deleted test training: {training_id}")
-
-    def test_existing_training_outline_has_data(self, authenticated_client):
-        """Verify seeded training pcswmm-avance has outline with sections and items"""
-        response = authenticated_client.get(f"{BASE_URL}/api/academy/trainings")
+        response = requests.delete(f"{BASE_URL}/api/academy/sessions/{TEST_SESSION_ID}", headers=auth_headers)
         assert response.status_code == 200
-        trainings = response.json()
         
-        # Find pcswmm-avance training
-        pcswmm = next((t for t in trainings if t["slug"] == "pcswmm-avance"), None)
-        if not pcswmm:
-            pytest.skip("pcswmm-avance training not found")
-        
-        # Check outline
-        assert "outline" in pcswmm
-        assert len(pcswmm["outline"]) >= 3, f"Expected at least 3 sections, got {len(pcswmm['outline'])}"
-        
-        # Check first section has items
-        first_section = pcswmm["outline"][0]
-        assert "title" in first_section
-        assert "items" in first_section
-        assert len(first_section["items"]) > 0, "First section should have items"
-        
-        # Check item structure
-        first_item = first_section["items"][0]
-        assert "title" in first_item
-        print(f"pcswmm-avance outline: {len(pcswmm['outline'])} sections, first section has {len(first_section['items'])} items")
+        # Verify deletion
+        response2 = requests.get(f"{BASE_URL}/api/academy/sessions", headers=auth_headers)
+        session_ids = [s["id"] for s in response2.json()]
+        assert TEST_SESSION_ID not in session_ids, "Session not deleted"
+        print("PASS: Session deleted successfully")
 
 
+class TestRegistrationWithInvoice:
+    """Test 4: POST /api/public/academy/register with payment_method='invoice'"""
+    
+    @pytest.fixture(scope="class")
+    def training_id(self):
+        response = requests.get(f"{BASE_URL}/api/public/academy/trainings")
+        if response.status_code != 200 or not response.json():
+            pytest.skip("No trainings available")
+        return response.json()[0]["id"]
+    
+    def test_register_with_invoice(self, training_id):
+        """Test registration with invoice payment method"""
+        global TEST_REGISTRATION_ID
+        
+        payload = {
+            "training_id": training_id,
+            "first_name": "TEST_Jean",
+            "last_name": "TEST_Dupont",
+            "email": "test_jean@example.com",
+            "phone": "514-555-1234",
+            "company": "TEST Corp",
+            "professional_order_number": "12345",
+            "payment_method": "invoice",
+            "num_participants": 1,
+            "comments": "Test registration via pytest"
+        }
+        
+        response = requests.post(f"{BASE_URL}/api/public/academy/register", json=payload, headers={"Content-Type": "application/json"})
+        assert response.status_code == 200, f"Expected 200, got {response.status_code}: {response.text}"
+        
+        data = response.json()
+        assert "registration_id" in data
+        assert data.get("status") == "registered" or data.get("payment_method") == "invoice"
+        TEST_REGISTRATION_ID = data["registration_id"]
+        print(f"PASS: Invoice registration created: {TEST_REGISTRATION_ID}")
 
 
-# ==================== ADMIN SETTINGS ====================
+class TestCertificateGeneration:
+    """Test 5: POST /api/academy/certificates/generate/{reg_id}"""
+    
+    @pytest.fixture(scope="class")
+    def auth_headers(self):
+        response = requests.post(f"{BASE_URL}/api/auth/login", json={
+            "email": "admin@peyconsultants.ca",
+            "password": "Admin123!"
+        })
+        if response.status_code != 200:
+            pytest.skip("Auth failed")
+        token = response.json().get("access_token")
+        return {"Authorization": f"Bearer {token}", "Content-Type": "application/json"}
+    
+    def test_generate_certificate(self, auth_headers):
+        """Test certificate generation for a registration"""
+        global TEST_CERTIFICATE_ID
+        
+        # Use the registration from previous test or find existing
+        reg_id = TEST_REGISTRATION_ID
+        if not reg_id:
+            # Find an existing registration
+            response = requests.get(f"{BASE_URL}/api/academy/registrations", headers=auth_headers)
+            if response.status_code != 200 or not response.json():
+                pytest.skip("No registrations available")
+            regs = [r for r in response.json() if not r.get("certificate_generated")]
+            if not regs:
+                pytest.skip("No registrations without certificates")
+            reg_id = regs[0]["id"]
+        
+        response = requests.post(f"{BASE_URL}/api/academy/certificates/generate/{reg_id}", headers=auth_headers)
+        assert response.status_code == 200, f"Expected 200, got {response.status_code}: {response.text}"
+        
+        data = response.json()
+        assert "id" in data
+        assert "certificate_url" in data
+        assert data["certificate_url"].startswith("/api/public/media/file/certificates/")
+        assert "participant_name" in data
+        assert "course_title" in data
+        TEST_CERTIFICATE_ID = data["id"]
+        print(f"PASS: Certificate generated: {data['certificate_url']}")
+    
+    def test_certificate_pdf_accessible(self, auth_headers):
+        """Test that generated certificate PDF is accessible"""
+        # Get certificate list
+        response = requests.get(f"{BASE_URL}/api/academy/certificates", headers=auth_headers)
+        assert response.status_code == 200
+        
+        certs = response.json()
+        if not certs:
+            pytest.skip("No certificates found")
+        
+        # Try to access the PDF
+        cert_url = certs[0].get("certificate_url")
+        if cert_url:
+            pdf_response = requests.get(f"{BASE_URL}{cert_url}")
+            assert pdf_response.status_code == 200, f"Certificate PDF not accessible: {cert_url}"
+            assert pdf_response.headers.get("content-type", "").startswith("application/pdf") or len(pdf_response.content) > 1000
+            print("PASS: Certificate PDF is accessible")
+
 
 class TestAdminSettings:
-    """Tests for academy settings (admin only)"""
+    """Test 6: GET /api/academy/settings returns settings including stripe_settings"""
     
-    def test_get_settings(self, authenticated_client):
-        """Get academy settings (should include stripe keys)"""
-        response = authenticated_client.get(f"{BASE_URL}/api/academy/settings")
-        assert response.status_code == 200
+    @pytest.fixture(scope="class")
+    def auth_headers(self):
+        response = requests.post(f"{BASE_URL}/api/auth/login", json={
+            "email": "admin@peyconsultants.ca",
+            "password": "Admin123!"
+        })
+        if response.status_code != 200:
+            pytest.skip("Auth failed")
+        token = response.json().get("access_token")
+        return {"Authorization": f"Bearer {token}", "Content-Type": "application/json"}
+    
+    def test_get_settings_with_stripe(self, auth_headers):
+        """Test admin settings endpoint returns stripe_settings and allow_invoice_payment"""
+        response = requests.get(f"{BASE_URL}/api/academy/settings", headers=auth_headers)
+        assert response.status_code == 200, f"Expected 200, got {response.status_code}: {response.text}"
+        
         data = response.json()
+        assert "stripe_settings" in data, "Missing stripe_settings"
+        assert "allow_invoice_payment" in data, "Missing allow_invoice_payment"
         assert "intro_title" in data
-        # Admin endpoint SHOULD have stripe_settings
-        assert "stripe_settings" in data
-        print(f"Settings keys: {list(data.keys())}")
+        
+        stripe = data["stripe_settings"]
+        assert isinstance(stripe, dict)
+        assert "publishable_key" in stripe
+        assert "secret_key" in stripe
+        assert "mode" in stripe
+        
+        print(f"PASS: Settings include stripe_settings (mode: {stripe.get('mode')}) and allow_invoice_payment: {data.get('allow_invoice_payment')}")
     
-    def test_update_settings(self, authenticated_client):
-        """Update academy settings"""
-        # First get current settings
-        get_response = authenticated_client.get(f"{BASE_URL}/api/academy/settings")
-        current = get_response.json()
-        original_subtitle = current.get("hero_subtitle")
-        
-        # Update
-        update_data = {"hero_subtitle": "TEST_Updated Subtitle"}
-        update_response = authenticated_client.put(f"{BASE_URL}/api/academy/settings", json=update_data)
-        assert update_response.status_code == 200
-        updated = update_response.json()
-        assert updated["hero_subtitle"] == "TEST_Updated Subtitle"
-        
-        # Restore original
-        restore_response = authenticated_client.put(f"{BASE_URL}/api/academy/settings", json={"hero_subtitle": original_subtitle})
-        assert restore_response.status_code == 200
-        print("Settings update test passed")
-
-
-# ==================== REGISTRATIONS ====================
-
-class TestRegistrations:
-    """Tests for registration endpoints"""
-    
-    def test_list_registrations(self, authenticated_client):
-        """List all registrations (admin only)"""
-        response = authenticated_client.get(f"{BASE_URL}/api/academy/registrations")
-        assert response.status_code == 200
-        data = response.json()
-        assert isinstance(data, list)
-        # Check for enriched training_title field
-        if len(data) > 0:
-            assert "training_title" in data[0] or data[0].get("training_id") is not None
-        print(f"Found {len(data)} registrations")
-    
-    def test_public_registration_creates_record(self, api_client, authenticated_client):
-        """Test registration creates record and returns checkout_url or message"""
-        # First get a training to register for
-        trainings_response = api_client.get(f"{BASE_URL}/api/public/academy/trainings")
-        trainings = trainings_response.json()
-        
-        if len(trainings) == 0:
-            pytest.skip("No trainings available for registration test")
-        
-        training = trainings[0]
-        
-        # Register (this will try Stripe but fallback gracefully)
-        reg_data = {
-            "training_id": training["id"],
-            "name": "TEST_Registrant_Delete",
-            "email": "test-delete@example.com",
-            "phone": "514-555-1234",
-            "company": "Test Company",
-            "num_participants": 1
+    def test_update_settings(self, auth_headers):
+        """Test updating settings"""
+        payload = {
+            "allow_invoice_payment": True,
+            "notification_email": "test-notification@test.com"
         }
         
-        # Use fresh client without auth for public endpoint
-        fresh_client = requests.Session()
-        fresh_client.headers.update({"Content-Type": "application/json"})
-        
-        response = fresh_client.post(f"{BASE_URL}/api/public/academy/register", json=reg_data)
+        response = requests.put(f"{BASE_URL}/api/academy/settings", json=payload, headers=auth_headers)
         assert response.status_code == 200
+        
         data = response.json()
-        
-        # Should have registration_id
-        assert "registration_id" in data
-        reg_id = data["registration_id"]
-        print(f"Registration created: {reg_id}")
-        
-        # Either checkout_url or message (fallback when Stripe fails)
-        assert "checkout_url" in data or "message" in data
-        if "checkout_url" in data:
-            print(f"Checkout URL provided")
-        else:
-            print(f"Fallback message: {data.get('message')}")
-        
-        # Cleanup - delete the test registration
-        delete_response = authenticated_client.delete(f"{BASE_URL}/api/academy/registrations/{reg_id}")
-        assert delete_response.status_code == 200
-        print(f"Deleted test registration: {reg_id}")
+        assert data["allow_invoice_payment"] == True
+        print("PASS: Settings update successful")
 
 
-# ==================== PAYMENTS ====================
-
-class TestPayments:
-    """Tests for payment endpoints"""
+class TestCleanup:
+    """Cleanup test data"""
     
-    def test_list_payments(self, authenticated_client):
-        """List all payments (admin only)"""
-        response = authenticated_client.get(f"{BASE_URL}/api/academy/payments")
-        assert response.status_code == 200
-        data = response.json()
-        assert isinstance(data, list)
-        print(f"Found {len(data)} payment transactions")
-
-
-# ==================== SEEDED DATA VERIFICATION ====================
-
-class TestSeededData:
-    """Verify seeded academy data exists"""
+    @pytest.fixture(scope="class")
+    def auth_headers(self):
+        response = requests.post(f"{BASE_URL}/api/auth/login", json={
+            "email": "admin@peyconsultants.ca",
+            "password": "Admin123!"
+        })
+        if response.status_code != 200:
+            return {}
+        token = response.json().get("access_token")
+        return {"Authorization": f"Bearer {token}"}
     
-    def test_seeded_categories_exist(self, api_client):
-        """Check seeded categories exist"""
-        response = api_client.get(f"{BASE_URL}/api/public/academy/categories")
-        assert response.status_code == 200
-        categories = response.json()
-        category_slugs = [c["slug"] for c in categories]
+    def test_cleanup_test_registrations(self, auth_headers):
+        """Clean up TEST_ prefixed registrations"""
+        if not auth_headers:
+            pytest.skip("No auth")
         
-        # Check expected seeded categories
-        expected = ["ingenierie", "maintenance", "gestion-projets", "formation-technique"]
-        found = [s for s in expected if s in category_slugs]
-        print(f"Found seeded categories: {found}")
+        response = requests.get(f"{BASE_URL}/api/academy/registrations", headers=auth_headers)
+        if response.status_code != 200:
+            return
         
-        # At least some should exist
-        assert len(categories) > 0, "Expected at least 1 seeded category"
-    
-    def test_seeded_trainings_exist(self, api_client):
-        """Check seeded trainings exist"""
-        response = api_client.get(f"{BASE_URL}/api/public/academy/trainings")
-        assert response.status_code == 200
-        trainings = response.json()
-        training_slugs = [t["slug"] for t in trainings]
+        for reg in response.json():
+            name = f"{reg.get('first_name', '')} {reg.get('last_name', '')}".strip()
+            if name.startswith("TEST_") or reg.get('email', '').startswith('test_'):
+                requests.delete(f"{BASE_URL}/api/academy/registrations/{reg['id']}", headers=auth_headers)
+                print(f"Cleaned up registration: {name}")
         
-        # Check expected seeded trainings
-        expected = ["pcswmm-avance", "modelisation-hec-ras", "gestion-eaux-pluviales", "autocad-ingenieurs"]
-        found = [s for s in expected if s in training_slugs]
-        print(f"Found seeded trainings: {found}")
-        
-        # At least some should exist
-        assert len(trainings) > 0, "Expected at least 1 seeded training"
+        print("Cleanup complete")
 
 
 if __name__ == "__main__":

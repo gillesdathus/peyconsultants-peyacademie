@@ -19,6 +19,7 @@ export const academyPublicAPI = {
   getTrainings: (params) => publicAPI.get('/trainings', { params }),
   getTraining: (slug) => publicAPI.get(`/trainings/${slug}`),
   getInstructors: () => publicAPI.get('/instructors'),
+  getSessions: (courseId) => publicAPI.get(`/sessions/${courseId}`),
   register: (data) => publicAPI.post('/register', data, {
     headers: { 'X-Origin-URL': window.location.origin }
   }),
@@ -42,10 +43,19 @@ export const academyAdminAPI = {
   createTraining: (data) => adminAPI.post('/trainings', data),
   updateTraining: (id, data) => adminAPI.put(`/trainings/${id}`, data),
   deleteTraining: (id) => adminAPI.delete(`/trainings/${id}`),
+  // Sessions
+  listSessions: (params) => adminAPI.get('/sessions', { params }),
+  createSession: (data) => adminAPI.post('/sessions', data),
+  updateSession: (id, data) => adminAPI.put(`/sessions/${id}`, data),
+  deleteSession: (id) => adminAPI.delete(`/sessions/${id}`),
   // Registrations
   listRegistrations: (params) => adminAPI.get('/registrations', { params }),
   updateRegistration: (id, data) => adminAPI.put(`/registrations/${id}`, data),
   deleteRegistration: (id) => adminAPI.delete(`/registrations/${id}`),
+  // Certificates
+  listCertificates: () => adminAPI.get('/certificates'),
+  generateCertificate: (regId) => adminAPI.post(`/certificates/generate/${regId}`),
+  deleteCertificate: (id) => adminAPI.delete(`/certificates/${id}`),
   // Payments
   listPayments: () => adminAPI.get('/payments'),
   // Settings
