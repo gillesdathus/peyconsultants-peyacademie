@@ -4,13 +4,31 @@
 Moderniser le site web corporatif de PEY Consultants avec un CMS dynamique et une plateforme de formation professionnelle (PEY aCADemie).
 
 ## Ce qui est implemente
-- CMS complet (pages, services, equipe, projets, partenaires, mediatheque)
-- PEY aCADemie (catalogue, inscriptions, paiements Stripe, admin dashboard, editeur de programme avec apercu)
-- Portail client securise (clients, projets, fichiers, messagerie, archives)
-- Recherche globale, formulaire de contact enrichi
+
+### CMS Complet
+- Pages, services, equipe, projets, partenaires, mediatheque, ImagePicker
+
+### PEY aCADemie - Phase 1 Complete (Mars 2026)
+- 10 formations officielles importees du catalogue PEY
+- 3 categories (Hydrologie, Hydraulique urbaine, Gestion des eaux pluviales)
+- Instructeur: Berenger Ypou, Ing., M.Sc.A.
+- Catalogue public avec filtres par categorie
+- Page detail avec objectifs, programme structure, audience, materiel, certification OIQ
+- Sessions de formation (CRUD admin, dates, lien Teams, nb places, statut)
+- Inscription avec prenom/nom, entreprise, telephone, No. OIQ, session
+- Paiement Stripe (cle configurable via admin, pas hardcodee) + mode Facture
+- Generation de certificats PDF professionnels avec nom participant, formation, formateur, duree
+- Dashboard admin complet avec 6 sections (Formations, Sessions, Inscriptions, Certificats, Paiements, Parametres)
+- Apercu en direct dans l'editeur de formation
+- OutlineEditor pour programmes CRUD
+
+### Portail Client
+- Dashboard, clients, projets, fichiers, messagerie, archives, recherche globale
 
 ## Backlog
-- Ameliorations portail client (barres de progression)
-- Signatures electroniques
-- Calendrier partage
-- LMS complet, Chat temps reel, i18n, Migration S3
+- P1: Ameliorations portail client
+- P2: LMS complet (videos, quiz, certificats automatiques)
+- P2: Chat temps reel, i18n, Migration S3
+
+## Identifiants
+- Admin: admin@peyconsultants.ca / Admin123!
