@@ -84,6 +84,7 @@ class InstructorBase(BaseModel):
     bio: Optional[str] = None
     organization: Optional[str] = None
     photo_url: Optional[str] = None
+    signature_url: Optional[str] = None
     expertise_areas: List[str] = []
     email: Optional[str] = None
     linkedin: Optional[str] = None
@@ -100,6 +101,7 @@ class InstructorUpdate(BaseModel):
     bio: Optional[str] = None
     organization: Optional[str] = None
     photo_url: Optional[str] = None
+    signature_url: Optional[str] = None
     expertise_areas: Optional[List[str]] = None
     email: Optional[str] = None
     linkedin: Optional[str] = None

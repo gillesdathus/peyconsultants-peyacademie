@@ -9,18 +9,19 @@ import { Badge } from '../../components/ui/badge';
 import { toast } from 'sonner';
 import { Plus, Pencil, Trash2, Loader2, X, Users } from 'lucide-react';
 import ImagePicker from '../../components/cms/ImagePicker';
+import SignaturePad from '../../components/shared/SignaturePad';
 
 const AcademyInstructors = () => {
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
   const [showForm, setShowForm] = useState(false);
   const [editing, setEditing] = useState(null);
-  const [form, setForm] = useState({ name: '', slug: '', title: '', bio: '', photo_url: '', expertise_areas: '', email: '', linkedin: '', order: 0, is_active: true });
+  const [form, setForm] = useState({ name: '', slug: '', title: '', bio: '', photo_url: '', signature_url: '', expertise_areas: '', email: '', linkedin: '', order: 0, is_active: true });
 
   const fetchData = async () => { try { const r = await academyAdminAPI.listInstructors(); setItems(r.data); } catch(e){} finally { setLoading(false); } };
   useEffect(() => { fetchData(); }, []);
 
-  const openNew = () => { setEditing(null); setForm({ name: '', slug: '', title: '', bio: '', photo_url: '', expertise_areas: '', email: '', linkedin: '', order: 0, is_active: true }); setShowForm(true); };
+  const openNew = () => { setEditing(null); setForm({ name: '', slug: '', title: '', bio: '', photo_url: '', signature_url: '', expertise_areas: '', email: '', linkedin: '', order: 0, is_active: true }); setShowForm(true); };
   const openEdit = (item) => { setEditing(item.id); setForm({ ...item, expertise_areas: (item.expertise_areas || []).join(', ') }); setShowForm(true); };
 
   const handleSave = async () => {
@@ -80,6 +81,7 @@ const AcademyInstructors = () => {
               <div><Label>Biographie</Label><Textarea value={form.bio} onChange={e => setForm({...form, bio: e.target.value})} rows={3} /></div>
               <div><Label>Domaines d'expertise (virgules)</Label><Input value={form.expertise_areas} onChange={e => setForm({...form, expertise_areas: e.target.value})} placeholder="PCSWMM, Hydrologie, ..." /></div>
               <ImagePicker value={form.photo_url} onChange={(url) => setForm({...form, photo_url: url})} folder="instructors" label="Photo" />
+              <SignaturePad value={form.signature_url} onChange={(url) => setForm({...form, signature_url: url})} instructorId={editing} label="Signature (pour les certificats)" />
               <div className="grid grid-cols-2 gap-4">
                 <div><Label>Email</Label><Input value={form.email} onChange={e => setForm({...form, email: e.target.value})} /></div>
                 <div><Label>LinkedIn</Label><Input value={form.linkedin} onChange={e => setForm({...form, linkedin: e.target.value})} /></div>

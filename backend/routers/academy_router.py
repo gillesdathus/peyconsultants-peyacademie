@@ -5,6 +5,7 @@ Including: Categories, Instructors, Trainings, Sessions, Registrations, Certific
 """
 from fastapi import APIRouter, HTTPException, Depends, Query, Request
 from fastapi.responses import FileResponse
+from pydantic import BaseModel as PydanticBaseModel
 from typing import List, Optional
 from datetime import datetime, timezone
 from bson import ObjectId
@@ -125,6 +126,38 @@ async def delete_instructor(inst_id: str, current_user: dict = Depends(get_curre
     if result.deleted_count == 0:
         raise HTTPException(404, "Instructeur non trouve")
     return {"message": "Instructeur supprime"}
+
+class SignatureUpload(PydanticBaseModel):
+    data_url: str  # base64 data URL from canvas
+
+@academy_router.post("/instructors/{inst_id}/signature")
+async def upload_instructor_signature(inst_id: str, payload: SignatureUpload, current_user: dict = Depends(get_current_user)):
+    """Upload instructor signature from canvas drawing (base64 data URL)"""
+    check_academy_access(current_user)
+    import base64
+    doc = await db.academy_instructors.find_one({"_id": ObjectId(inst_id)})
+    if not doc:
+        raise HTTPException(404, "Instructeur non trouve")
+
+    # Parse base64 data URL
+    try:
+        header, b64data = payload.data_url.split(",", 1)
+        ext = "png"
+        img_bytes = base64.b64decode(b64data)
+    except Exception:
+        raise HTTPException(400, "Format de signature invalide")
+
+    # Save signature file
+    sig_dir = "/app/uploads/cms/signatures"
+    os.makedirs(sig_dir, exist_ok=True)
+    sig_filename = f"signature_{inst_id}.{ext}"
+    sig_path = os.path.join(sig_dir, sig_filename)
+    with open(sig_path, "wb") as f:
+        f.write(img_bytes)
+
+    sig_url = f"/api/public/media/file/signatures/{sig_filename}"
+    await db.academy_instructors.update_one({"_id": ObjectId(inst_id)}, {"$set": {"signature_url": sig_url}})
+    return {"signature_url": sig_url}
 
 
 # ==================== TRAININGS ====================
@@ -307,12 +340,14 @@ async def generate_certificate(reg_id: str, current_user: dict = Depends(get_cur
 
     # Get instructor name
     instructor_name = "PEY Consultants"
+    instructor_signature_url = None
     if training.get("instructor_ids"):
         inst = await db.academy_instructors.find_one({"_id": ObjectId(training["instructor_ids"][0])})
         if inst:
             instructor_name = inst["name"]
             if inst.get("title"):
                 instructor_name = f"{inst['name']}, {inst['title']}"
+            instructor_signature_url = inst.get("signature_url")
 
     participant_name = f"{reg.get('first_name', '')} {reg.get('last_name', '')}".strip()
     if not participant_name:
@@ -337,6 +372,7 @@ async def generate_certificate(reg_id: str, current_user: dict = Depends(get_cur
         instructor_name=instructor_name,
         duration_hours=training.get("duration_hours", 7),
         session_date=session_date or now().strftime("%Y-%m-%d"),
+        instructor_signature_url=instructor_signature_url,
     )
 
     cert_url = f"/api/public/media/file/certificates/{filename}"
@@ -372,7 +408,7 @@ async def delete_certificate(cert_id: str, current_user: dict = Depends(get_curr
     return {"message": "Certificat supprime"}
 
 
-def _generate_certificate_pdf(filepath, participant_name, course_title, instructor_name, duration_hours, session_date):
+def _generate_certificate_pdf(filepath, participant_name, course_title, instructor_name, duration_hours, session_date, instructor_signature_url=None):
     """Generate a professional PEY certificate PDF matching website branding"""
     from reportlab.lib.pagesizes import A4, landscape
     from reportlab.lib.units import cm
@@ -499,6 +535,23 @@ def _generate_certificate_pdf(filepath, participant_name, course_title, instruct
     c.setStrokeColor(dark)
     c.setLineWidth(0.5)
     c.line(left_cx - line_len/2, sig_y + 0.8*cm, left_cx + line_len/2, sig_y + 0.8*cm)
+
+    # Draw instructor signature image if available
+    if instructor_signature_url:
+        try:
+            sig_path = instructor_signature_url.replace("/api/public/media/file/", "/app/uploads/cms/")
+            if os.path.exists(sig_path):
+                sig_img = ImageReader(sig_path)
+                sig_w_orig, sig_h_orig = sig_img.getSize()
+                sig_max_w = 5 * cm
+                sig_max_h = 2 * cm
+                scale = min(sig_max_w / sig_w_orig, sig_max_h / sig_h_orig)
+                sig_w = sig_w_orig * scale
+                sig_h = sig_h_orig * scale
+                c.drawImage(sig_img, left_cx - sig_w/2, sig_y + 0.9*cm, width=sig_w, height=sig_h, mask='auto')
+        except Exception:
+            pass
+
     c.setFont("Helvetica-Bold", 10)
     c.setFillColor(dark)
     c.drawCentredString(left_cx, sig_y + 0.2*cm, instructor_name)
