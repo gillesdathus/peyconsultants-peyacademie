@@ -506,6 +506,103 @@ async def list_payments(current_user: dict = Depends(get_current_user)):
     return serialize_docs(docs)
 
 
+# ==================== ANALYTICS ====================
+
+@academy_router.get("/analytics")
+async def get_analytics(current_user: dict = Depends(get_current_user)):
+    """Dashboard analytics: revenue, registrations trends, session fill rates"""
+    check_academy_access(current_user)
+
+    trainings = await db.academy_trainings.find({}, {"_id": 1, "title": 1, "price": 1, "promo_price": 1, "slug": 1}).to_list(500)
+    training_map = {str(t["_id"]): t for t in trainings}
+
+    registrations = await db.academy_registrations.find().to_list(5000)
+    sessions = await db.academy_sessions.find().to_list(500)
+    certificates = await db.academy_certificates.find().to_list(5000)
+
+    # Revenue per training
+    revenue_by_training = {}
+    for t in trainings:
+        tid = str(t["_id"])
+        revenue_by_training[tid] = {"title": t["title"][:35], "slug": t.get("slug", ""), "revenue": 0.0, "registrations": 0, "paid": 0}
+    for r in registrations:
+        tid = r.get("training_id")
+        if tid in revenue_by_training:
+            revenue_by_training[tid]["registrations"] += 1
+            if r.get("payment_status") == "paid":
+                revenue_by_training[tid]["paid"] += 1
+                revenue_by_training[tid]["revenue"] += float(r.get("amount_paid", 0))
+            elif r.get("payment_status") == "invoice":
+                t = training_map.get(tid, {})
+                price = float(t.get("promo_price") or t.get("price", 0))
+                revenue_by_training[tid]["revenue"] += price * int(r.get("num_participants", 1))
+
+    revenue_chart = sorted(revenue_by_training.values(), key=lambda x: -x["revenue"])
+
+    # Registrations over time (last 12 months)
+    from collections import defaultdict
+    monthly = defaultdict(lambda: {"count": 0, "revenue": 0.0})
+    for r in registrations:
+        dt = r.get("created_at")
+        if dt:
+            key = dt.strftime("%Y-%m") if hasattr(dt, 'strftime') else str(dt)[:7]
+            monthly[key]["count"] += 1
+            if r.get("payment_status") in ("paid", "invoice"):
+                t = training_map.get(r.get("training_id"), {})
+                price = float(r.get("amount_paid", 0)) or (float(t.get("promo_price") or t.get("price", 0)) * int(r.get("num_participants", 1)))
+                monthly[key]["revenue"] += price
+
+    monthly_chart = [{"month": k, "inscriptions": v["count"], "revenus": round(v["revenue"], 2)} for k, v in sorted(monthly.items())]
+
+    # Session fill rates
+    session_fill = []
+    for s in sessions:
+        sid = str(s["_id"])
+        max_p = s.get("max_participants", 20)
+        reg_count = sum(1 for r in registrations if r.get("session_id") == sid and r.get("status") != "cancelled")
+        t = training_map.get(s.get("course_id"), {})
+        session_fill.append({
+            "title": s.get("session_title") or t.get("title", "")[:30],
+            "date": s.get("start_date", ""),
+            "registered": reg_count,
+            "max": max_p,
+            "fill_rate": round((reg_count / max_p * 100) if max_p > 0 else 0, 1),
+            "status": s.get("status", "open"),
+        })
+
+    # Status distribution
+    status_dist = defaultdict(int)
+    payment_dist = defaultdict(int)
+    for r in registrations:
+        status_dist[r.get("status", "pending")] += 1
+        payment_dist[r.get("payment_method", "stripe")] += 1
+
+    # Summary stats
+    total_revenue = sum(t["revenue"] for t in revenue_chart)
+    total_regs = len(registrations)
+    active_regs = sum(1 for r in registrations if r.get("status") not in ("cancelled",))
+    total_certs = len(certificates)
+    total_sessions = len(sessions)
+    open_sessions = sum(1 for s in sessions if s.get("status") in ("open", "upcoming"))
+
+    return {
+        "summary": {
+            "total_revenue": round(total_revenue, 2),
+            "total_registrations": total_regs,
+            "active_registrations": active_regs,
+            "total_certificates": total_certs,
+            "total_sessions": total_sessions,
+            "open_sessions": open_sessions,
+            "total_trainings": len(trainings),
+        },
+        "revenue_by_training": revenue_chart,
+        "monthly_trends": monthly_chart,
+        "session_fill_rates": session_fill,
+        "status_distribution": dict(status_dist),
+        "payment_distribution": dict(payment_dist),
+    }
+
+
 # ==================== SETTINGS ====================
 
 @academy_router.get("/settings", response_model=AcademySettingsResponse)

@@ -60,6 +60,7 @@ import AcademyRegistrations from './pages/academy/AcademyRegistrations';
 import AcademyPayments from './pages/academy/AcademyPayments';
 import AcademySessions from './pages/academy/AcademySessions';
 import AcademyCertificates from './pages/academy/AcademyCertificates';
+import AcademyAnalytics from './pages/academy/AcademyAnalytics';
 import AcademySettings from './pages/academy/AcademySettings';
 import AcademyLMS from './pages/academy/AcademyLMS';
 

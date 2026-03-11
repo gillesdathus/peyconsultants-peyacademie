@@ -56,6 +56,8 @@ export const academyAdminAPI = {
   listCertificates: () => adminAPI.get('/certificates'),
   generateCertificate: (regId) => adminAPI.post(`/certificates/generate/${regId}`),
   deleteCertificate: (id) => adminAPI.delete(`/certificates/${id}`),
+  // Analytics
+  getAnalytics: () => adminAPI.get('/analytics'),
   // Payments
   listPayments: () => adminAPI.get('/payments'),
   // Settings
