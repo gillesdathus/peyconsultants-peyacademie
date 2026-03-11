@@ -5,7 +5,7 @@ import { academyAdminAPI } from '../../lib/academyApi';
 import { Card, CardContent } from '../../components/ui/card';
 import {
   LayoutDashboard, BookOpen, FolderTree, Users, ClipboardList,
-  CreditCard, Settings, GraduationCap, ChevronRight, Video, Calendar, Award,
+  CreditCard, Settings, GraduationCap, ChevronRight, Video, Calendar, Award, BarChart3,
 } from 'lucide-react';
 
 const AcademieBrand = () => (
@@ -23,6 +23,7 @@ const navItems = [
   { path: '/academy/inscriptions', icon: ClipboardList, label: 'Inscriptions' },
   { path: '/academy/certificats', icon: Award, label: 'Certificats' },
   { path: '/academy/paiements', icon: CreditCard, label: 'Paiements' },
+  { path: '/academy/analytique', icon: BarChart3, label: 'Analytique' },
   { path: '/academy/parametres', icon: Settings, label: 'Parametres' },
   { path: '/academy/lms', icon: Video, label: 'LMS Futur', badge: 'Bientot' },
 ];

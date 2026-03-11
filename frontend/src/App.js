@@ -146,6 +146,7 @@ function App() {
               <Route path="sessions" element={<AcademySessions />} />
               <Route path="certificats" element={<AcademyCertificates />} />
               <Route path="paiements" element={<AcademyPayments />} />
+              <Route path="analytique" element={<AcademyAnalytics />} />
               <Route path="parametres" element={<AcademySettings />} />
               <Route path="lms" element={<AcademyLMS />} />
             </Route>
