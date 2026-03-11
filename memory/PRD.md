@@ -18,9 +18,10 @@ Moderniser le site web corporatif de PEY Consultants avec un CMS dynamique et un
 - Inscription avec prenom/nom, entreprise, telephone, No. OIQ, session
 - Paiement Stripe (cle configurable via admin, pas hardcodee) + mode Facture
 - Generation de certificats PDF professionnels avec nom participant, formation, formateur, duree
-- Dashboard admin complet avec 6 sections (Formations, Sessions, Inscriptions, Certificats, Paiements, Parametres)
+- Dashboard admin complet avec 7 sections (Formations, Sessions, Inscriptions, Certificats, Paiements, Analytique, Parametres)
 - Apercu en direct dans l'editeur de formation
 - OutlineEditor pour programmes CRUD
+- Tableau de bord analytique (/academy/analytique) avec KPIs, graphiques Recharts (barres, lignes, camemberts), taux de remplissage et detail par formation (Mars 2026)
 
 ### Portail Client
 - Dashboard, clients, projets, fichiers, messagerie, archives, recherche globale
