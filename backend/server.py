@@ -393,15 +393,191 @@ class ClientExtendedResponse(BaseModel):
 # ==================== HELPERS ====================
 # (Maintenant importés depuis utils)
 
+# ==================== INVITATION MODELS ====================
+
+class InvitationCreate(BaseModel):
+    email: EmailStr
+    client_id: Optional[str] = None
+    message: Optional[str] = None
+
+class InvitationResponse(BaseModel):
+    id: str
+    email: str
+    client_id: Optional[str] = None
+    client_name: Optional[str] = None
+    status: str
+    invited_by: str
+    invited_by_name: Optional[str] = None
+    message: Optional[str] = None
+    created_at: str
+    accepted_at: Optional[str] = None
+
+# ==================== INVITATION ROUTES ====================
+
+invitations_router = APIRouter(prefix="/api/invitations", tags=["Invitations"])
+
+@invitations_router.post("", response_model=InvitationResponse)
+@invitations_router.post("/", response_model=InvitationResponse)
+async def send_invitation(
+    data: InvitationCreate,
+    background_tasks: BackgroundTasks,
+    current_user: dict = Depends(get_current_user)
+):
+    """Admin/staff sends an invite email to a client"""
+    if current_user.get("role") not in ("administrateur", "employe"):
+        raise HTTPException(403, "Acces non autorise")
+
+    # Check if already registered
+    existing_user = await db.utilisateurs.find_one({"email": data.email}, {"_id": 0})
+    if existing_user:
+        raise HTTPException(400, "Un compte avec ce courriel existe deja")
+
+    # Check for pending invite
+    existing_invite = await db.invitations.find_one({"email": data.email, "status": "pending"}, {"_id": 0})
+    if existing_invite:
+        raise HTTPException(400, "Une invitation est deja en attente pour ce courriel")
+
+    # Resolve client name
+    client_name = None
+    if data.client_id:
+        client_doc = await db.clients.find_one({"id": data.client_id}, {"_id": 0})
+        if client_doc:
+            client_name = client_doc.get("nom_entreprise")
+
+    invite_id = str(uuid.uuid4())
+    token = str(uuid.uuid4())
+    now_ts = datetime.now(timezone.utc).isoformat()
+
+    invite = {
+        "id": invite_id,
+        "email": data.email,
+        "client_id": data.client_id,
+        "client_name": client_name,
+        "token": token,
+        "status": "pending",
+        "invited_by": current_user["id"],
+        "invited_by_name": f"{current_user.get('prenom','')} {current_user.get('nom','')}".strip(),
+        "message": data.message,
+        "created_at": now_ts,
+        "accepted_at": None,
+    }
+    await db.invitations.insert_one(invite)
+
+    # Build invite link
+    frontend_url = os.environ.get("REACT_APP_BACKEND_URL", "").replace("/api", "")
+    invite_link = f"{frontend_url}/inscription?invite={token}"
+
+    # Send email
+    inviter_name = invite["invited_by_name"] or "PEY Consultants"
+    subject = f"Invitation au portail client PEY Consultants"
+    html = f"""
+    <div style="font-family:Arial,sans-serif;max-width:600px;margin:0 auto;padding:20px;">
+      <div style="background:#1D1D1B;padding:24px;text-align:center;border-radius:8px 8px 0 0;">
+        <h1 style="color:#F9B438;margin:0;font-size:24px;">PEY Consultants</h1>
+        <p style="color:#aaa;margin:4px 0 0;font-size:13px;">Portail client</p>
+      </div>
+      <div style="background:#fff;border:1px solid #eee;border-top:none;padding:30px;border-radius:0 0 8px 8px;">
+        <p style="color:#333;font-size:15px;">Bonjour,</p>
+        <p style="color:#333;font-size:15px;"><strong>{inviter_name}</strong> vous invite a rejoindre le portail client de PEY Consultants{f' pour <strong>{client_name}</strong>' if client_name else ''}.</p>
+        {f'<div style="background:#f8f8f8;border-left:3px solid #F9B438;padding:12px 16px;margin:16px 0;border-radius:4px;"><p style="color:#555;font-size:14px;margin:0;font-style:italic;">{data.message}</p></div>' if data.message else ''}
+        <p style="color:#333;font-size:15px;">Ce portail vous permet de suivre vos projets, partager des documents et communiquer avec notre equipe.</p>
+        <div style="text-align:center;margin:28px 0;">
+          <a href="{invite_link}" style="background:#F9B438;color:#1D1D1B;text-decoration:none;padding:14px 36px;border-radius:6px;font-weight:bold;font-size:15px;display:inline-block;">Creer mon compte</a>
+        </div>
+        <p style="color:#999;font-size:12px;text-align:center;">Si le bouton ne fonctionne pas, copiez ce lien :<br/><a href="{invite_link}" style="color:#F9B438;">{invite_link}</a></p>
+      </div>
+      <p style="text-align:center;color:#aaa;font-size:11px;margin-top:16px;">PEY Consultants inc. | peyconsultants.ca</p>
+    </div>
+    """
+    background_tasks.add_task(send_notification_email, data.email, subject, html)
+
+    return InvitationResponse(**{k: v for k, v in invite.items() if k != "token" and k != "_id"})
+
+@invitations_router.get("", response_model=List[InvitationResponse])
+@invitations_router.get("/", response_model=List[InvitationResponse])
+async def list_invitations(current_user: dict = Depends(get_current_user)):
+    """List all invitations (admin/staff only)"""
+    if current_user.get("role") not in ("administrateur", "employe"):
+        raise HTTPException(403, "Acces non autorise")
+    docs = await db.invitations.find({}, {"_id": 0, "token": 0}).sort("created_at", -1).to_list(500)
+    return docs
+
+@invitations_router.delete("/{invite_id}")
+async def cancel_invitation(invite_id: str, current_user: dict = Depends(get_current_user)):
+    """Cancel a pending invitation"""
+    if current_user.get("role") not in ("administrateur", "employe"):
+        raise HTTPException(403, "Acces non autorise")
+    result = await db.invitations.update_one(
+        {"id": invite_id, "status": "pending"},
+        {"$set": {"status": "cancelled"}}
+    )
+    if result.modified_count == 0:
+        raise HTTPException(404, "Invitation non trouvee ou deja traitee")
+    return {"message": "Invitation annulee"}
+
+@invitations_router.post("/{invite_id}/resend")
+async def resend_invitation(invite_id: str, background_tasks: BackgroundTasks, current_user: dict = Depends(get_current_user)):
+    """Resend an invitation email"""
+    if current_user.get("role") not in ("administrateur", "employe"):
+        raise HTTPException(403, "Acces non autorise")
+    invite = await db.invitations.find_one({"id": invite_id, "status": "pending"}, {"_id": 0})
+    if not invite:
+        raise HTTPException(404, "Invitation non trouvee ou deja traitee")
+
+    frontend_url = os.environ.get("REACT_APP_BACKEND_URL", "").replace("/api", "")
+    invite_link = f"{frontend_url}/inscription?invite={invite['token']}"
+    inviter_name = invite.get("invited_by_name") or "PEY Consultants"
+    client_name = invite.get("client_name")
+
+    subject = f"Rappel : Invitation au portail client PEY Consultants"
+    html = f"""
+    <div style="font-family:Arial,sans-serif;max-width:600px;margin:0 auto;padding:20px;">
+      <div style="background:#1D1D1B;padding:24px;text-align:center;border-radius:8px 8px 0 0;">
+        <h1 style="color:#F9B438;margin:0;font-size:24px;">PEY Consultants</h1>
+        <p style="color:#aaa;margin:4px 0 0;font-size:13px;">Portail client</p>
+      </div>
+      <div style="background:#fff;border:1px solid #eee;border-top:none;padding:30px;border-radius:0 0 8px 8px;">
+        <p style="color:#333;font-size:15px;">Bonjour,</p>
+        <p style="color:#333;font-size:15px;">Ceci est un rappel de votre invitation a rejoindre le portail client de PEY Consultants{f' pour <strong>{client_name}</strong>' if client_name else ''}.</p>
+        <div style="text-align:center;margin:28px 0;">
+          <a href="{invite_link}" style="background:#F9B438;color:#1D1D1B;text-decoration:none;padding:14px 36px;border-radius:6px;font-weight:bold;font-size:15px;display:inline-block;">Creer mon compte</a>
+        </div>
+        <p style="color:#999;font-size:12px;text-align:center;">Si le bouton ne fonctionne pas, copiez ce lien :<br/><a href="{invite_link}" style="color:#F9B438;">{invite_link}</a></p>
+      </div>
+    </div>
+    """
+    background_tasks.add_task(send_notification_email, invite["email"], subject, html)
+    return {"message": "Invitation renvoyee"}
+
+# Public: validate invite token
+@auth_router.get("/invite/{token}")
+async def validate_invite(token: str):
+    """Validate an invitation token and return its data"""
+    invite = await db.invitations.find_one({"token": token, "status": "pending"}, {"_id": 0})
+    if not invite:
+        raise HTTPException(404, "Invitation invalide ou expiree")
+    return {"email": invite["email"], "client_id": invite.get("client_id"), "client_name": invite.get("client_name")}
+
 # ==================== AUTH ROUTES ====================
 
 @auth_router.post("/register", response_model=TokenResponse)
-async def register(user_data: UserCreate):
+async def register(user_data: UserCreate, invite_token: Optional[str] = Query(None)):
     # Check if user exists
     existing = await db.utilisateurs.find_one({"email": user_data.email}, {"_id": 0})
     if existing:
         raise HTTPException(status_code=400, detail="Un compte avec ce courriel existe déjà")
     
+    # Resolve invite token
+    client_id = None
+    if invite_token:
+        invite = await db.invitations.find_one({"token": invite_token, "status": "pending"}, {"_id": 0})
+        if invite:
+            client_id = invite.get("client_id")
+            await db.invitations.update_one(
+                {"token": invite_token},
+                {"$set": {"status": "accepted", "accepted_at": datetime.now(timezone.utc).isoformat()}}
+            )
+
     # Create user
     user_id = str(uuid.uuid4())
     user = {
@@ -411,7 +587,7 @@ async def register(user_data: UserCreate):
         "nom": user_data.nom,
         "prenom": user_data.prenom,
         "role": user_data.role,
-        "client_id": None,
+        "client_id": client_id,
         "created_at": datetime.now(timezone.utc).isoformat()
     }
     await db.utilisateurs.insert_one(user)
@@ -2420,6 +2596,7 @@ app.include_router(archive_router)
 app.include_router(export_router)
 app.include_router(leave_router)
 app.include_router(availability_router)
+app.include_router(invitations_router)
 
 # CMS Routers
 from routers.cms_router import cms_router, cms_public_router
@@ -2464,6 +2641,9 @@ async def startup():
     await db.membres_projet.create_index("id", unique=True)
     await db.documents_requis.create_index("id", unique=True)
     await db.documents_requis.create_index("project_id")
+    await db.invitations.create_index("id", unique=True)
+    await db.invitations.create_index("token", unique=True)
+    await db.invitations.create_index("email")
     # Phase 2 & 3 indexes
     await db.messages.create_index("id", unique=True)
     await db.messages.create_index([("client_id", 1), ("created_at", -1)])

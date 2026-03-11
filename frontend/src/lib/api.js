@@ -41,8 +41,17 @@ api.interceptors.response.use(
 // Auth APIs
 export const authAPI = {
   login: (email, password) => api.post('/auth/login', { email, password }),
-  register: (data) => api.post('/auth/register', data),
+  register: (data, inviteToken) => api.post(`/auth/register${inviteToken ? `?invite_token=${inviteToken}` : ''}`, data),
   getMe: () => api.get('/auth/me'),
+  validateInvite: (token) => api.get(`/auth/invite/${token}`),
+};
+
+// Invitations APIs
+export const invitationsAPI = {
+  send: (data) => api.post('/invitations', data),
+  list: () => api.get('/invitations'),
+  cancel: (id) => api.delete(`/invitations/${id}`),
+  resend: (id) => api.post(`/invitations/${id}/resend`),
 };
 
 // Client APIs
