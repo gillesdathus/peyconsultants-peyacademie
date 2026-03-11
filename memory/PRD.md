@@ -25,6 +25,7 @@ Moderniser le site web corporatif de PEY Consultants avec un CMS dynamique et un
 
 ### Portail Client
 - Dashboard, clients, projets, fichiers, messagerie, archives, recherche globale
+- Invitation clients par courriel avec token securise, association a un client existant, suivi statut (en attente/acceptee/annulee), renvoi, annulation (Mars 2026)
 
 ## Backlog
 - P1: Ameliorations portail client
