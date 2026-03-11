@@ -378,6 +378,7 @@ def _generate_certificate_pdf(filepath, participant_name, course_title, instruct
     from reportlab.lib.units import cm
     from reportlab.pdfgen import canvas
     from reportlab.lib.colors import HexColor
+    from reportlab.lib.utils import ImageReader
 
     width, height = landscape(A4)
     c = canvas.Canvas(filepath, pagesize=landscape(A4))
@@ -395,34 +396,43 @@ def _generate_certificate_pdf(filepath, participant_name, course_title, instruct
     c.setLineWidth(1)
     c.rect(1.8*cm, 1.8*cm, width - 3.6*cm, height - 3.6*cm, fill=0, stroke=1)
 
-    # Header - PEY Consultants
-    c.setFont("Helvetica-Bold", 28)
-    c.setFillColor(dark)
-    c.drawCentredString(width/2, height - 3.5*cm, "PEY Consultants")
+    # Header - PEY Logo
+    logo_path = os.path.join(os.path.dirname(os.path.dirname(__file__)), "..", "frontend", "public", "logo-pey.png")
+    if not os.path.exists(logo_path):
+        logo_path = "/app/frontend/public/logo-pey.png"
+    try:
+        logo = ImageReader(logo_path)
+        logo_w = 6 * cm
+        logo_h = logo_w * 379 / 1048  # preserve aspect ratio
+        c.drawImage(logo, width/2 - logo_w/2, height - 2.5*cm - logo_h, width=logo_w, height=logo_h, mask='auto')
+    except Exception:
+        c.setFont("Helvetica-Bold", 28)
+        c.setFillColor(dark)
+        c.drawCentredString(width/2, height - 3.5*cm, "PEY Consultants")
 
     c.setFont("Helvetica", 12)
     c.setFillColor(HexColor("#666666"))
-    c.drawCentredString(width/2, height - 4.3*cm, "Ingenierie civile  |  Hydrologie  |  Hydraulique urbaine")
+    c.drawCentredString(width/2, height - 4.8*cm, "Ingenierie civile  |  Hydrologie  |  Hydraulique urbaine")
 
     # Gold line separator
     c.setStrokeColor(gold)
     c.setLineWidth(2)
-    c.line(6*cm, height - 5*cm, width - 6*cm, height - 5*cm)
+    c.line(6*cm, height - 5.4*cm, width - 6*cm, height - 5.4*cm)
 
     # Title
     c.setFont("Helvetica-Bold", 22)
     c.setFillColor(gold)
-    c.drawCentredString(width/2, height - 6.2*cm, "ATTESTATION DE PARTICIPATION")
+    c.drawCentredString(width/2, height - 6.6*cm, "ATTESTATION DE PARTICIPATION")
 
     # Subtitle
     c.setFont("Helvetica", 13)
     c.setFillColor(HexColor("#666666"))
-    c.drawCentredString(width/2, height - 7.2*cm, "Formation continue - Ordre des ingenieurs du Quebec (OIQ)")
+    c.drawCentredString(width/2, height - 7.6*cm, "Formation continue - Ordre des ingenieurs du Quebec (OIQ)")
 
     # Certifies that
     c.setFont("Helvetica", 12)
     c.setFillColor(dark)
-    c.drawCentredString(width/2, height - 8.8*cm, "Certifie que")
+    c.drawCentredString(width/2, height - 9.0*cm, "Certifie que")
 
     # Participant name
     c.setFont("Helvetica-Bold", 24)
