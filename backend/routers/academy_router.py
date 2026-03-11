@@ -373,7 +373,7 @@ async def delete_certificate(cert_id: str, current_user: dict = Depends(get_curr
 
 
 def _generate_certificate_pdf(filepath, participant_name, course_title, instructor_name, duration_hours, session_date):
-    """Generate a professional PEY certificate PDF"""
+    """Generate a professional PEY certificate PDF matching website branding"""
     from reportlab.lib.pagesizes import A4, landscape
     from reportlab.lib.units import cm
     from reportlab.pdfgen import canvas
@@ -383,126 +383,139 @@ def _generate_certificate_pdf(filepath, participant_name, course_title, instruct
     width, height = landscape(A4)
     c = canvas.Canvas(filepath, pagesize=landscape(A4))
 
-    # Background
-    c.setFillColor(HexColor("#FAFAFA"))
-    c.rect(0, 0, width, height, fill=1, stroke=0)
-
-    # Gold border
     gold = HexColor("#F9B438")
     dark = HexColor("#1D1D1B")
-    c.setStrokeColor(gold)
-    c.setLineWidth(3)
-    c.rect(1.5*cm, 1.5*cm, width - 3*cm, height - 3*cm, fill=0, stroke=1)
-    c.setLineWidth(1)
-    c.rect(1.8*cm, 1.8*cm, width - 3.6*cm, height - 3.6*cm, fill=0, stroke=1)
+    white = HexColor("#FFFFFF")
+    grey = HexColor("#666666")
+    light_bg = HexColor("#FAFAFA")
 
-    # Header - PEY Logo
-    logo_path = os.path.join(os.path.dirname(os.path.dirname(__file__)), "..", "frontend", "public", "logo-pey.png")
-    if not os.path.exists(logo_path):
-        logo_path = "/app/frontend/public/logo-pey.png"
+    # ── White page background ──
+    c.setFillColor(white)
+    c.rect(0, 0, width, height, fill=1, stroke=0)
+
+    # ── Dark header band (#1D1D1B) ──
+    header_h = 5.2 * cm
+    c.setFillColor(dark)
+    c.rect(0, height - header_h, width, header_h, fill=1, stroke=0)
+
+    # Gold accent line at bottom of header
+    c.setFillColor(gold)
+    c.rect(0, height - header_h - 0.15*cm, width, 0.15*cm, fill=1, stroke=0)
+
+    # ── Logo on dark header (white PEY text is now visible) ──
+    logo_path = "/app/frontend/public/logo-pey.png"
     try:
         logo = ImageReader(logo_path)
-        logo_w = 6 * cm
-        logo_h = logo_w * 379 / 1048  # preserve aspect ratio
-        c.drawImage(logo, width/2 - logo_w/2, height - 2.5*cm - logo_h, width=logo_w, height=logo_h, mask='auto')
+        logo_w = 5.5 * cm
+        logo_h = logo_w * 379 / 1048
+        logo_y = height - header_h/2 - logo_h/2 + 0.4*cm
+        c.drawImage(logo, width/2 - logo_w/2, logo_y, width=logo_w, height=logo_h, mask='auto')
     except Exception:
-        c.setFont("Helvetica-Bold", 28)
-        c.setFillColor(dark)
-        c.drawCentredString(width/2, height - 3.5*cm, "PEY Consultants")
+        c.setFont("Helvetica-Bold", 30)
+        c.setFillColor(white)
+        c.drawCentredString(width/2, height - 2.8*cm, "PEY Consultants")
 
-    c.setFont("Helvetica", 12)
-    c.setFillColor(HexColor("#666666"))
-    c.drawCentredString(width/2, height - 4.8*cm, "Ingenierie civile  |  Hydrologie  |  Hydraulique urbaine")
+    # Tagline on dark header
+    c.setFont("Helvetica", 10)
+    c.setFillColor(HexColor("#AAAAAA"))
+    c.drawCentredString(width/2, height - header_h + 0.6*cm, "Ingenierie civile  |  Hydrologie  |  Hydraulique urbaine")
 
-    # Gold line separator
+    # ── Gold outer border (body area only) ──
     c.setStrokeColor(gold)
     c.setLineWidth(2)
-    c.line(6*cm, height - 5.4*cm, width - 6*cm, height - 5.4*cm)
+    margin = 1.2 * cm
+    c.rect(margin, margin, width - 2*margin, height - header_h - 0.15*cm - margin - 0.3*cm, fill=0, stroke=1)
 
-    # Title
-    c.setFont("Helvetica-Bold", 22)
-    c.setFillColor(gold)
-    c.drawCentredString(width/2, height - 6.6*cm, "ATTESTATION DE PARTICIPATION")
-
-    # Subtitle
-    c.setFont("Helvetica", 13)
-    c.setFillColor(HexColor("#666666"))
-    c.drawCentredString(width/2, height - 7.6*cm, "Formation continue - Ordre des ingenieurs du Quebec (OIQ)")
-
-    # Certifies that
-    c.setFont("Helvetica", 12)
-    c.setFillColor(dark)
-    c.drawCentredString(width/2, height - 9.0*cm, "Certifie que")
-
-    # Participant name
+    # ── Title section ──
+    body_top = height - header_h - 0.15*cm
     c.setFont("Helvetica-Bold", 24)
     c.setFillColor(dark)
-    c.drawCentredString(width/2, height - 10*cm, participant_name)
+    c.drawCentredString(width/2, body_top - 2*cm, "ATTESTATION DE PARTICIPATION")
 
-    # Gold underline for name
-    name_width = c.stringWidth(participant_name, "Helvetica-Bold", 24)
+    # Gold underline beneath title
+    title_w = c.stringWidth("ATTESTATION DE PARTICIPATION", "Helvetica-Bold", 24)
     c.setStrokeColor(gold)
-    c.setLineWidth(1.5)
-    c.line(width/2 - name_width/2 - 1*cm, height - 10.3*cm, width/2 + name_width/2 + 1*cm, height - 10.3*cm)
+    c.setLineWidth(2)
+    c.line(width/2 - title_w/2, body_top - 2.35*cm, width/2 + title_w/2, body_top - 2.35*cm)
 
-    # Course completion text
+    # Subtitle
+    c.setFont("Helvetica", 11)
+    c.setFillColor(grey)
+    c.drawCentredString(width/2, body_top - 3.1*cm, "Formation continue - Ordre des ingenieurs du Quebec (OIQ)")
+
+    # "Certifie que"
     c.setFont("Helvetica", 12)
     c.setFillColor(dark)
-    c.drawCentredString(width/2, height - 11.5*cm, "a complete avec succes la formation")
+    c.drawCentredString(width/2, body_top - 4.4*cm, "Certifie que")
 
-    # Course title
-    c.setFont("Helvetica-Bold", 16)
+    # ── Participant name ──
+    c.setFont("Helvetica-Bold", 26)
     c.setFillColor(dark)
-    # Handle long titles
-    if len(course_title) > 60:
-        lines = []
+    c.drawCentredString(width/2, body_top - 5.5*cm, participant_name)
+
+    # Gold underline for name
+    name_w = c.stringWidth(participant_name, "Helvetica-Bold", 26)
+    c.setStrokeColor(gold)
+    c.setLineWidth(1.5)
+    c.line(width/2 - name_w/2 - 0.5*cm, body_top - 5.85*cm, width/2 + name_w/2 + 0.5*cm, body_top - 5.85*cm)
+
+    # "a complete avec succes la formation"
+    c.setFont("Helvetica", 12)
+    c.setFillColor(dark)
+    c.drawCentredString(width/2, body_top - 6.7*cm, "a complete avec succes la formation")
+
+    # ── Course title ──
+    c.setFont("Helvetica-Bold", 15)
+    c.setFillColor(gold)
+    if len(course_title) > 65:
         words = course_title.split()
-        line = ""
+        lines, line = [], ""
         for w in words:
-            if len(line + " " + w) > 55:
+            if len(line + " " + w) > 60:
                 lines.append(line.strip())
                 line = w
             else:
                 line = line + " " + w if line else w
         if line:
             lines.append(line.strip())
-        y = height - 12.8*cm
-        for line in lines:
-            c.drawCentredString(width/2, y, line)
-            y -= 0.6*cm
+        y = body_top - 7.8*cm
+        for ln in lines:
+            c.drawCentredString(width/2, y, ln)
+            y -= 0.55*cm
     else:
-        c.drawCentredString(width/2, height - 12.8*cm, course_title)
+        c.drawCentredString(width/2, body_top - 7.8*cm, course_title)
 
-    # Details row
-    c.setFont("Helvetica", 11)
-    c.setFillColor(HexColor("#666666"))
-    details_y = height - 14.5*cm
-    c.drawCentredString(width/2, details_y, f"Duree : {duration_hours} heures  |  Date : {session_date}  |  Mode : Microsoft Teams")
+    # ── Details row ──
+    c.setFont("Helvetica", 10)
+    c.setFillColor(grey)
+    c.drawCentredString(width/2, body_top - 9.2*cm, f"Duree : {duration_hours} heures   |   Date : {session_date}   |   Mode : Microsoft Teams")
 
-    # Instructor & signature area
-    sig_y = 3.5*cm
-    c.setFont("Helvetica", 11)
-    c.setFillColor(dark)
+    # ── Signature section ──
+    sig_y = 2.8 * cm
+    line_len = 7 * cm
 
     # Left: Instructor
-    c.setStrokeColor(HexColor("#999999"))
+    left_cx = width * 0.28
+    c.setStrokeColor(dark)
     c.setLineWidth(0.5)
-    c.line(4*cm, sig_y + 0.8*cm, 12*cm, sig_y + 0.8*cm)
-    c.setFont("Helvetica-Bold", 11)
-    c.drawCentredString(8*cm, sig_y + 0.2*cm, instructor_name)
-    c.setFont("Helvetica", 9)
-    c.setFillColor(HexColor("#999999"))
-    c.drawCentredString(8*cm, sig_y - 0.3*cm, "Formateur")
+    c.line(left_cx - line_len/2, sig_y + 0.8*cm, left_cx + line_len/2, sig_y + 0.8*cm)
+    c.setFont("Helvetica-Bold", 10)
+    c.setFillColor(dark)
+    c.drawCentredString(left_cx, sig_y + 0.2*cm, instructor_name)
+    c.setFont("Helvetica", 8)
+    c.setFillColor(grey)
+    c.drawCentredString(left_cx, sig_y - 0.25*cm, "Formateur")
 
     # Right: PEY Consultants
-    c.setStrokeColor(HexColor("#999999"))
-    c.line(width - 12*cm, sig_y + 0.8*cm, width - 4*cm, sig_y + 0.8*cm)
-    c.setFont("Helvetica-Bold", 11)
+    right_cx = width * 0.72
+    c.setStrokeColor(dark)
+    c.line(right_cx - line_len/2, sig_y + 0.8*cm, right_cx + line_len/2, sig_y + 0.8*cm)
+    c.setFont("Helvetica-Bold", 10)
     c.setFillColor(dark)
-    c.drawCentredString(width - 8*cm, sig_y + 0.2*cm, "PEY Consultants inc.")
-    c.setFont("Helvetica", 9)
-    c.setFillColor(HexColor("#999999"))
-    c.drawCentredString(width - 8*cm, sig_y - 0.3*cm, "Organisme de formation")
+    c.drawCentredString(right_cx, sig_y + 0.2*cm, "PEY Consultants inc.")
+    c.setFont("Helvetica", 8)
+    c.setFillColor(grey)
+    c.drawCentredString(right_cx, sig_y - 0.25*cm, "Organisme de formation")
 
     c.save()
 
