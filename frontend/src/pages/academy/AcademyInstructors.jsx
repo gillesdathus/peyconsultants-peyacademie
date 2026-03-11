@@ -8,6 +8,7 @@ import { Textarea } from '../../components/ui/textarea';
 import { Badge } from '../../components/ui/badge';
 import { toast } from 'sonner';
 import { Plus, Pencil, Trash2, Loader2, X, Users } from 'lucide-react';
+import ImagePicker from '../../components/cms/ImagePicker';
 
 const AcademyInstructors = () => {
   const [items, setItems] = useState([]);
@@ -78,7 +79,7 @@ const AcademyInstructors = () => {
               <div><Label>Titre / Poste</Label><Input value={form.title} onChange={e => setForm({...form, title: e.target.value})} /></div>
               <div><Label>Biographie</Label><Textarea value={form.bio} onChange={e => setForm({...form, bio: e.target.value})} rows={3} /></div>
               <div><Label>Domaines d'expertise (virgules)</Label><Input value={form.expertise_areas} onChange={e => setForm({...form, expertise_areas: e.target.value})} placeholder="PCSWMM, Hydrologie, ..." /></div>
-              <div><Label>URL Photo</Label><Input value={form.photo_url} onChange={e => setForm({...form, photo_url: e.target.value})} /></div>
+              <ImagePicker value={form.photo_url} onChange={(url) => setForm({...form, photo_url: url})} folder="instructors" label="Photo" />
               <div className="grid grid-cols-2 gap-4">
                 <div><Label>Email</Label><Input value={form.email} onChange={e => setForm({...form, email: e.target.value})} /></div>
                 <div><Label>LinkedIn</Label><Input value={form.linkedin} onChange={e => setForm({...form, linkedin: e.target.value})} /></div>
