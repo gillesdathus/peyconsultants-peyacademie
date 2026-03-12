@@ -34,7 +34,7 @@ L'investissement requis est minimal compare au potentiel de revenus, car **70% d
 6. Outils et equipement recommandes
 7. Projections financieres
 8. Calendrier de developpement et lancement (12 mois)
-9. Maintenance, securite et support continu
+9. Partenariat technologique continu — DG Solutions, contractant dedie
 10. Avantages concurrentiels
 11. Risques et mitigations
 12. Investissement et retour
@@ -447,49 +447,75 @@ Annee 3 :  ███████████████████████
 
 ---
 
-## 9. MAINTENANCE, SECURITE ET SUPPORT CONTINU
+## 9. PARTENARIAT TECHNOLOGIQUE CONTINU — DG SOLUTIONS, CONTRACTANT DEDIE
 
-### 9.1 Plan de maintenance reguliere
+### 9.1 Le modele : un directeur technologique a temps plein, sans les couts d'un employe
 
-DG Solutions propose un contrat de maintenance mensuel pour assurer la perennite, la securite et la performance de la plateforme :
+Plutot qu'un modele classique de maintenance par forfait, DG Solutions propose un **partenariat a long terme sous forme de contrat annuel**. Concretement, DG Solutions agit comme le **bras technologique permanent de PEY Consultants** — un contractant dedie qui :
 
-**MAINTENANCE PREVENTIVE (mensuelle)**
+- **Developpe continuellement** de nouvelles fonctionnalites pour la plateforme LMS et le portail client
+- **Automatise les processus** : gestion documentaire, flux de travail, suivi des clients, facturation
+- **Assure la securite et la maintenance** quotidienne de toute l'infrastructure
+- **Conseille strategiquement** sur les choix technologiques et les opportunites de croissance
+- **Reagit immediatement** aux urgences, sans delai de prise en charge
 
-| Tache | Frequence | Description |
+Ce n'est pas un fournisseur qui repond a des billets de support. C'est un **partenaire implique dans la croissance de l'entreprise**.
+
+### 9.2 Pourquoi ce modele est superieur aux forfaits de maintenance
+
+| Critere | Forfait de maintenance classique | Contractant dedie DG Solutions |
 |---|---|---|
-| Mises a jour de securite | Hebdomadaire | Application des correctifs de securite pour le framework, les dependances et le systeme d'exploitation |
-| Mises a jour des dependances | Mensuelle | Mise a jour des librairies frontend (React, etc.) et backend (FastAPI, Python) vers les versions stables |
-| Sauvegardes automatisees | Quotidienne | Sauvegarde complete de la base de donnees MongoDB + fichiers uploades. Retention 30 jours. Test de restauration mensuel |
-| Monitoring et alertes | 24/7 | Surveillance automatisee : temps de reponse, taux d'erreur, espace disque, certificats SSL. Alertes en temps reel |
-| Optimisation performance | Mensuelle | Analyse des temps de chargement, optimisation des requetes DB, compression des assets, nettoyage du cache |
-| Revue des logs | Hebdomadaire | Analyse des logs d'erreur, detection d'anomalies, identification de tentatives d'intrusion |
+| Temps de reaction | 24-72h selon la gravite | **Immediat** — vous etes la priorite |
+| Nouvelles fonctionnalites | Facturees en extra, devis a chaque fois | **Incluses** — developpement continu |
+| Connaissance du projet | Superficielle, dossier rouvert a chaque demande | **Intime** — le meme developpeur depuis le jour 1 |
+| Proactivite | Reactive (on repare quand ca casse) | **Proactive** — ameliorations continues, veille techno |
+| Couts imprevus | Frequents (depassements, urgences facturees) | **Aucun** — tout est inclus dans le contrat annuel |
+| Alignement d'interet | Facturer le plus d'heures possible | **Faire croitre PEY** = renouvellement du contrat |
+| Innovation | Aucune — on maintient l'existant | **Continue** — IA, automatisation, nouvelles fonctionnalites |
+| Communication | Par courriel, delai de reponse | **Directe** — reunions hebdomadaires, canal dedie |
 
-**MAINTENANCE CORRECTIVE (au besoin)**
+### 9.3 Ce qui est inclus dans le contrat annuel
 
-| Tache | Temps de reponse | Description |
-|---|---|---|
-| Bug critique (plateforme inaccessible) | < 4 heures | Intervention d'urgence, restauration si necessaire |
-| Bug majeur (fonctionnalite cassee) | < 24 heures | Diagnostic et correction |
-| Bug mineur (cosmétique, UX) | < 72 heures | Correction planifiee |
-| Demande d'amelioration | Selon sprint | Evaluation, estimation et planification |
+**DEVELOPPEMENT CONTINU**
 
-### 9.2 Securite de la plateforme
+| Volet | Detail |
+|---|---|
+| Nouvelles fonctionnalites LMS | Lecteur video, quiz, progression, abonnements, marketplace instructeurs — livres selon le calendrier |
+| Automatisation des processus PEY | Gestion documentaire intelligente, flux de travail client automatises, rappels, suivi de projets |
+| Ameliorations portail client | Tableau de bord visuel, signatures electroniques, calendrier partage, chat temps reel |
+| Optimisation continue | Performance, UX, conversion, SEO — ameliorations incrementales chaque mois |
+| Integrations tierces | Comptabilite, CRM, outils OIQ, calendriers, stockage cloud — selon les besoins |
+| Rapports et propositions | Rapport mensuel d'avancement + propositions d'ameliorations proactives |
+
+**MAINTENANCE ET SECURITE**
+
+| Volet | Detail |
+|---|---|
+| Mises a jour de securite | Hebdomadaire — correctifs framework, dependances, systeme d'exploitation |
+| Mises a jour des dependances | Mensuelle — librairies frontend et backend vers versions stables |
+| Sauvegardes automatisees | Quotidienne — base de donnees + fichiers. Retention 30 jours. Test de restauration mensuel |
+| Monitoring 24/7 | Surveillance automatisee : temps de reponse, taux d'erreur, espace disque, SSL. Alertes en temps reel |
+| Optimisation performance | Mensuelle — temps de chargement, requetes DB, compression, cache |
+| Revue des logs et securite | Hebdomadaire — detection d'anomalies, tentatives d'intrusion, rapport |
+| Audit de securite annuel | Complet (OWASP Top 10) avec rapport et corrections |
+| Bug critique | Intervention en **< 4 heures**, 7 jours sur 7 |
+| Bug majeur | Correction en **< 24 heures** |
+
+**SECURITE DE LA PLATEFORME**
 
 | Mesure | Detail |
 |---|---|
-| **Chiffrement HTTPS/TLS** | Toutes les communications chiffrees (certificat SSL renouvele automatiquement) |
-| **Authentification JWT** | Tokens signes, expiration configurable, refresh tokens |
-| **Hashage des mots de passe** | Algorithme bcrypt avec salt unique par utilisateur |
-| **Protection anti-DDoS** | Cloudflare ou equivalent en frontal |
-| **Protection contre les injections** | Validation stricte de toutes les entrees (Pydantic), requetes parametrees MongoDB |
-| **CORS configure** | Seuls les domaines autorises peuvent appeler l'API |
-| **Rate limiting** | Limitation du nombre de requetes par IP pour prevenir les abus |
-| **Audit de securite** | Audit annuel complet (OWASP Top 10) avec rapport et corrections |
-| **Protection du contenu video** | DRM via Bunny.net, watermark dynamique avec le nom de l'acheteur, prevention du telechargement |
-| **Conformite Loi 25 (Quebec)** | Politique de confidentialite, gestion du consentement cookies, droit a l'effacement |
-| **Journalisation** | Logs d'acces et d'actions administratives conserves 12 mois |
+| Chiffrement HTTPS/TLS | Toutes les communications chiffrees, certificat SSL renouvele automatiquement |
+| Authentification JWT | Tokens signes, expiration configurable, refresh tokens |
+| Hashage des mots de passe | Algorithme bcrypt avec salt unique par utilisateur |
+| Protection anti-DDoS | Cloudflare ou equivalent en frontal |
+| Protection contre les injections | Validation stricte de toutes les entrees (Pydantic), requetes parametrees MongoDB |
+| Rate limiting et CORS | Limitation des requetes par IP, domaines autorises uniquement |
+| Protection du contenu video | DRM via Bunny.net, watermark dynamique, prevention du telechargement |
+| Conformite Loi 25 (Quebec) | Politique de confidentialite, consentement cookies, droit a l'effacement |
+| Journalisation | Logs d'acces et d'actions administratives conserves 12 mois |
 
-### 9.3 Sauvegardes et reprise apres sinistre
+**SAUVEGARDES ET REPRISE APRES SINISTRE**
 
 | Element | Strategie |
 |---|---|
@@ -499,21 +525,64 @@ DG Solutions propose un contrat de maintenance mensuel pour assurer la perennite
 | Temps de reprise (RTO) | < 2 heures en cas de sinistre majeur |
 | Point de reprise (RPO) | < 24 heures (derniere sauvegarde) |
 
-### 9.4 Forfaits de maintenance proposes
+**ACCOMPAGNEMENT STRATEGIQUE**
 
-| Forfait | Essentiel | Professionnel | Premium |
+| Volet | Detail |
+|---|---|
+| Reunion hebdomadaire | Point de suivi 30 min : avancement, priorites, decisions |
+| Rapport mensuel | Synthese des travaux realises, metriques de performance, recommandations |
+| Veille technologique | Surveillance des tendances (IA, LMS, paiements) et recommandations d'adoption |
+| Feuille de route trimestrielle | Planification des fonctionnalites et objectifs pour le trimestre suivant |
+| Formation et support | Formation de l'equipe PEY aux nouveaux outils, support technique direct |
+
+### 9.4 Feuille de route des automatisations futures
+
+Au-dela du LMS, DG Solutions developpe continuellement des outils pour **automatiser et optimiser les operations quotidiennes de PEY Consultants** :
+
+**ANNEE 1 — AUTOMATISATIONS PRIORITAIRES**
+
+| Automatisation | Description | Impact |
+|---|---|---|
+| Gestion documentaire intelligente | Classification automatique des documents client (plans, rapports, permis). Recherche par mots-cles. Alertes d'expiration. | Reduction de 60% du temps de recherche de documents |
+| Flux de travail client automatise | Pipeline visuel : nouveau client → proposition → contrat → execution → livraison → facturation. Notifications automatiques a chaque etape. | Zero dossier oublie, suivi en temps reel |
+| Facturation automatisee | Generation automatique des factures a partir des heures et livrables. Integration comptable. | 5h/semaine economisees en administration |
+| Rappels et suivi automatique | Rappels automatiques : renouvellement de contrats, echeances de projets, documents manquants, paiements en retard. | Aucune echeance manquee |
+| Rapports automatises pour clients | Generation automatique de rapports d'avancement de projet, exportables en PDF. | Clients mieux informes, moins de courriels |
+
+**ANNEE 2 — AUTOMATISATIONS AVANCEES**
+
+| Automatisation | Description | Impact |
+|---|---|---|
+| CRM integre | Gestion complete de la relation client : historique, notes, opportunites, pipeline de vente. | Vue 360° de chaque relation client |
+| IA pour estimation de projets | Analyse des projets passes pour estimer automatiquement les couts et delais des nouveaux mandats. | Propositions plus precises, marges protegees |
+| Portail client en temps reel | Clients voient l'avancement de leur projet en direct, telechargent les livrables, signent les documents electroniquement. | Experience client premium |
+| Tableaux de bord executifs | Metriques d'affaires en temps reel : revenus, rentabilite par projet, charge de travail de l'equipe, previsions. | Decisions eclairees par les donnees |
+| Integration calendrier et planification | Synchronisation avec Google Calendar/Outlook, planification automatique des rencontres clients et sessions de formation. | Zero conflit d'horaire |
+
+### 9.5 Tarification — Contrat annuel
+
+| | Detail |
+|---|---|
+| **Tarif annuel** | **96 000$/an** (8 000$/mois) |
+| **Engagement** | Contrat de 12 mois, renouvelable |
+| **Paiement** | Mensuel (8 000$/mois) ou trimestriel (24 000$/trimestre) |
+| **Inclus** | Developpement continu, maintenance, securite, monitoring, sauvegardes, accompagnement strategique, reunions hebdomadaires |
+| **Heures equivalentes** | ~160h/mois de travail dedie (taux effectif : 50$/h vs 100-150$/h pour un pigiste) |
+| **SLA** | Bug critique < 4h, bug majeur < 24h, disponibilite 99.5% |
+| **Propriete intellectuelle** | Tout le code developpe appartient a PEY Consultants |
+| **Resiliation** | Preavis de 60 jours. Transfert complet du code et de la documentation |
+
+**Pourquoi 96 000$/an est un investissement rentable :**
+
+- Un developpeur full-stack senior a Montreal coute **90 000 - 130 000$/an** en salaire, **plus** les avantages sociaux (15-25%), les assurances, l'equipement, la formation, la gestion, les vacances. **Cout reel : 120 000 - 170 000$/an.**
+- Un pigiste/consultant facture **100-150$/h**. A 160h/mois, ca represente **192 000 - 288 000$/an.**
+- DG Solutions offre **le meme niveau de service** qu'un employe a temps plein, avec l'avantage de **zero charges sociales, zero gestion RH, zero risque de depart**, et une **connaissance inegalee du projet** puisque nous l'avons construit.
+
+| Option | Cout annuel | Connaissance du projet | Risque |
 |---|---|---|---|
-| Mises a jour de securite | Oui | Oui | Oui |
-| Sauvegardes automatisees | Oui | Oui | Oui |
-| Monitoring 24/7 | Non | Oui | Oui |
-| Temps de reponse bug critique | 24h | 8h | 4h |
-| Heures de dev incluses/mois | 0h | 5h | 15h |
-| Audit de securite annuel | Non | Non | Oui |
-| Rapport mensuel de performance | Non | Oui | Oui |
-| Reunion mensuelle de suivi | Non | Non | Oui |
-| **Prix mensuel** | **350$/mois** | **750$/mois** | **1 500$/mois** |
-
-**Recommandation DG Solutions :** Le forfait **Professionnel** a 750$/mois pour la premiere annee, avec passage au Premium lors de l'expansion internationale (Mois 10+).
+| Embaucher un developpeur | 120 000 - 170 000$ | Aucune (formation 3-6 mois) | Depart possible, charges sociales |
+| Pigiste externe | 192 000 - 288 000$ | Aucune (audit de code requis) | Disponibilite variable, aucun engagement |
+| **DG Solutions (contractant dedie)** | **96 000$** | **Totale (architecte du projet)** | **Aucun (contrat + code documente)** |
 
 ---
 
@@ -550,8 +619,8 @@ Le marche francophone (Quebec, France, Belgique, Afrique de l'Ouest) represente 
 | Piratage du contenu | Faible | Moyen | DRM Bunny.net + watermark personnalise avec le nom de l'acheteur sur les videos. |
 | Reconnaissance OIQ des heures | Faible | Eleve | Les formations en ligne avec evaluation sont admissibles selon le reglement OIQ. Valider avec l'OIQ avant le lancement. |
 | Concurrence future | Moyenne | Moyen | L'avantage du premier arrive ("first mover advantage") est considerable. Construire la marque et la communaute rapidement. |
-| Panne technique majeure | Faible | Eleve | Contrat de maintenance DG Solutions avec SLA 4h. Sauvegardes quotidiennes. Architecture redundante. |
-| Turnover technologique | Faible | Eleve | Code documente, architecture standard (React + FastAPI + MongoDB). DG Solutions assure la continuite. |
+| Panne technique majeure | Faible | Eleve | DG Solutions dedie avec SLA 4h. Sauvegardes quotidiennes. Architecture redundante. |
+| Turnover technologique | Faible | Eleve | DG Solutions est le contractant dedie — continuite garantie. Code documente, architecture standard (React + FastAPI + MongoDB). |
 
 ---
 
@@ -561,18 +630,15 @@ Le marche francophone (Quebec, France, Belgique, Afrique de l'Ouest) represente 
 
 | Poste | Cout |
 |---|---|
-| **Developpement plateforme LMS (DG Solutions)** | |
-| Phase 1 : Moteur sur demande (8 sem.) | 15 000$ |
-| Phase 2 : Monetisation avancee (6 sem.) | 8 000$ |
-| Phase 3 : Croissance et retention (6 sem.) | 10 000$ |
-| Sous-total developpement | **33 000$** |
+| **Contrat annuel DG Solutions (contractant dedie)** | |
+| Developpement LMS + maintenance + securite + accompagnement (12 mois) | **96 000$** |
 | | |
-| **Equipement et logiciels** | |
-| Poste de travail + camera + audio (premium) | 6 520$ |
-| Logiciels (Camtasia + Descript + Canva) | 958$ |
+| **Equipement et logiciels (achat unique)** | |
+| Poste de travail + camera + audio (option premium) | 6 520$ |
+| Logiciels (Camtasia + Descript + Canva Pro) | 958$ |
 | Sous-total equipement | **7 478$** |
 | | |
-| **Production du contenu (sous-traitance montage)** | |
+| **Production du contenu** | |
 | Montage des 10 cours (si sous-traite) | 5 000$ |
 | Sous-total production | **5 000$** |
 | | |
@@ -580,33 +646,54 @@ Le marche francophone (Quebec, France, Belgique, Afrique de l'Ouest) represente 
 | LinkedIn Ads + Google Ads (6 mois) | 6 000$ |
 | Sous-total marketing | **6 000$** |
 | | |
-| **Maintenance (Forfait Professionnel, 12 mois)** | |
-| 750$/mois x 12 | 9 000$ |
-| Sous-total maintenance | **9 000$** |
-| | |
 | **Hebergement annuel** | |
 | Serveurs + video + stockage + emails | 2 800$ |
 | Sous-total hebergement | **2 800$** |
 | | |
-| **TOTAL INVESTISSEMENT ANNEE 1** | **63 278$** |
+| **TOTAL INVESTISSEMENT ANNEE 1** | **117 278$** |
 
-### 12.2 Retour sur investissement
+### 12.2 Ce que le contrat DG Solutions couvre vs. ce qu'il faudrait payer autrement
 
-| Scenario | Investissement | Revenus An 1 | Profit net | ROI |
+| Livrable inclus dans le contrat | Cout si achete separement |
+|---|---|
+| Developpement LMS Phase 1 (moteur sur demande) | 15 000$ |
+| Developpement LMS Phase 2 (monetisation avancee) | 8 000$ |
+| Developpement LMS Phase 3 (croissance et retention) | 10 000$ |
+| Automatisation gestion documentaire | 8 000$ |
+| Automatisation flux de travail client | 10 000$ |
+| Ameliorations portail client (progression, signatures, calendrier) | 12 000$ |
+| Maintenance + securite + monitoring 24/7 (12 mois) | 18 000$ |
+| Accompagnement strategique + reunions hebdo (12 mois) | 15 000$ |
+| **TOTAL SI ACHETE A LA PIECE** | **96 000$+** |
+
+Le contrat annuel DG Solutions est **plus economique** que d'acheter chaque composante separement — et il inclut l'agilite de **reorienter les priorites en cours de route** selon les besoins de PEY.
+
+### 12.3 Retour sur investissement
+
+| Scenario | Investissement An 1 | Revenus An 1 | Profit net | ROI |
 |---|---|---|---|---|
-| Conservateur | 63 278$ | 282 075$ | **218 797$** | **346%** |
-| Ambitieux | 63 278$ | 415 800$ | **352 522$** | **557%** |
+| Conservateur | 117 278$ | 282 075$ | **164 797$** | **140%** |
+| Ambitieux | 117 278$ | 415 800$ | **298 522$** | **255%** |
 
-**Seuil de rentabilite : ~160 ventes de cours sur demande** (atteignable en 4-5 mois).
+**Seuil de rentabilite : ~297 ventes de cours sur demande a 395$** (atteignable en 8-9 mois).
 
-### 12.3 Projection de rentabilite sur 3 ans
+A noter : l'investissement de l'Annee 1 inclut l'equipement (achat unique) et le marketing de lancement. **A partir de l'Annee 2, le cout annuel descend a ~105 000$** (contrat + hebergement + logiciels), tandis que les revenus augmentent significativement.
+
+### 12.4 Projection de rentabilite sur 3 ans
 
 | | Annee 1 | Annee 2 | Annee 3 |
 |---|---|---|---|
-| Revenus | 282 075$ | 754 400$ | 1 200 000$ |
-| Couts (dev + maint + hebergement + marketing) | 63 278$ | 35 000$ | 40 000$ |
-| **Profit net** | **218 797$** | **719 400$** | **1 160 000$** |
-| Marge nette | 78% | 95% | 97% |
+| Revenus plateforme | 282 075$ | 754 400$ | 1 200 000$ |
+| Contrat DG Solutions | 96 000$ | 96 000$ | 96 000$ |
+| Hebergement + logiciels | 3 758$ | 3 758$ | 3 758$ |
+| Equipement (achat unique) | 7 478$ | 0$ | 0$ |
+| Marketing | 6 000$ | 10 000$ | 15 000$ |
+| Production contenu | 5 000$ | 3 000$ | 3 000$ |
+| **Total couts** | **118 236$** | **112 758$** | **117 758$** |
+| **Profit net** | **163 839$** | **641 642$** | **1 082 242$** |
+| **Marge nette** | **58%** | **85%** | **90%** |
+
+**En 3 ans, le partenariat avec DG Solutions genere un profit net cumule de pres de 1.9 M$.**
 
 ---
 
@@ -615,12 +702,13 @@ Le marche francophone (Quebec, France, Belgique, Afrique de l'Ouest) represente 
 | Etape | Action | Responsable | Delai |
 |---|---|---|---|
 | 1 | **Valider cette proposition** — Discussion et ajustements | PEY + DG Solutions | Semaine 1 |
-| 2 | **Signer l'entente de developpement** — Phases, echeancier, paiements | DG Solutions | Semaine 2 |
-| 3 | **Commander l'equipement** — Camera, micro, eclairage | PEY | Semaine 2-3 |
+| 2 | **Signer le contrat annuel** — Partenariat technologique DG Solutions | PEY + DG Solutions | Semaine 2 |
+| 3 | **Commander l'equipement** — Camera, micro, eclairage, PC si necessaire | PEY | Semaine 2-3 |
 | 4 | **Choisir les 3 cours pilotes** — Les plus demandes, les plus differenciants | PEY | Semaine 2 |
 | 5 | **Demarrer le developpement Phase 1** — Moteur LMS sur demande | DG Solutions | Semaine 3 |
 | 6 | **Former le formateur** — Utilisation de Descript, OBS, techniques d'enregistrement | DG Solutions | Semaine 3-4 |
 | 7 | **Commencer les enregistrements** — En parallele avec le developpement | PEY | Semaine 5+ |
+| 8 | **Premiere reunion hebdomadaire** — Lancement officiel du partenariat continu | PEY + DG Solutions | Semaine 3 |
 
 ---
 
@@ -629,6 +717,8 @@ Le marche francophone (Quebec, France, Belgique, Afrique de l'Ouest) represente 
 PEY Consultants a une opportunite rare : un **marche captif** (formation obligatoire), une **expertise unique** (hydrologie urbaine), une **plateforme technique deja construite**, et **zero concurrence directe** en ligne.
 
 DG Solutions a deja investi plus de **63 000$ en valeur de developpement** dans l'ecosysteme PEY. L'infrastructure est solide. Le catalogue existe. Les paiements fonctionnent. Les certificats se generent automatiquement.
+
+Ce que nous proposons n'est pas un simple contrat de maintenance. C'est un **partenariat technologique a long terme** ou DG Solutions agit comme le bras numerique de PEY — developpant continuellement la plateforme, automatisant les processus, et accompagnant la croissance de l'entreprise, semaine apres semaine.
 
 La question n'est pas *si* PEY devrait lancer une plateforme sur demande, mais **combien de revenus sont perdus chaque mois** en ne le faisant pas.
 
