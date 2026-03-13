@@ -64,3 +64,7 @@ Thumbs.db
 # === Misc ===
 .cache/
 .ipynb_checkpoints/
+-e 
+# Environment files
+*.env
+*.env.*
