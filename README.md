@@ -1,195 +1,216 @@
-# PEY Consultants - Plateforme Web
+# PEY Consultants — Plateforme Web
 
-Application web complete pour PEY Consultants, firme d'ingenierie civile, comprenant un site public dynamique, un portail client securise, un CMS integre et une plateforme de formation professionnelle (PEY aCADemie).
+Site corporatif, portail client et plateforme de formation (PEY aCADemie).
 
-## Fonctionnalites
+## Architecture
 
-### Site Public (CMS)
-- **Accueil** : Presentation de l'entreprise
-- **A propos** : Mission, valeurs, histoire
-- **Services** : Liste des services d'ingenierie
-- **Equipe** : Membres de l'equipe avec profils
-- **Projets** : Portfolio des realisations
-- **Contact** : Formulaire avec selecteur de service/formation
-- Tout le contenu est gere via le CMS integre
+```
+nginx (reverse proxy)
+├── frontend (React → build statique via Nginx)
+├── backend  (FastAPI + Gunicorn)
+└── mongodb  (base de donnees)
+```
 
-### PEY aCADemie
-- **Catalogue de formations** : Filtrage par categorie, recherche
-- **Pages detail** : Description, objectifs, programme structure, instructeurs, prix
-- **Inscription en ligne** : Formulaire + paiement Stripe
-- **Dashboard admin** : Gestion formations, categories, instructeurs, inscriptions, paiements
-- **Editeur de programme** : CRUD visuel des sections/modules avec apercu en direct
-- **Architecture LMS** : Schema BD pret pour video, quiz, certificats (futur)
-
-### Portail Client Securise
-- Tableau de bord avec statistiques
-- Gestion des clients et projets
-- Televersement de fichiers avec versionnement
-- Messagerie, commentaires, approbations
-- Journal d'audit, archives, export
-- Recherche globale
-
-### CMS Admin
-- Pages, services, formations, equipe, projets, partenaires
-- Mediatheque avec upload
-- Parametres du site
-- Permissions: administrateur + employe
-
-## Technologies
-
-- **Frontend** : React 19, Tailwind CSS, Shadcn/UI, React Router
-- **Backend** : FastAPI (Python), Pydantic
-- **Base de donnees** : MongoDB (Motor async driver)
-- **Authentification** : JWT
-- **Paiements** : Stripe (via emergentintegrations)
+- **Frontend** : React, Tailwind CSS, Shadcn UI, Recharts
+- **Backend** : FastAPI, Motor (MongoDB async), Pydantic, JWT, ReportLab (PDF)
+- **Base de donnees** : MongoDB 7
 - **Emails** : Resend
-- **Stockage** : Local (compatible S3)
+- **Paiements** : Stripe
 
-## Installation
+---
+
+## Premier deploiement (VPS)
 
 ### Prerequis
-- Docker et Docker Compose
-- Node.js 20+ (dev local)
-- Python 3.11+ (dev local)
-- MongoDB 6+
 
-### Deploiement avec Docker
+- VPS Ubuntu 22.04+ avec minimum 2 Go RAM
+- Docker et Docker Compose installes
+- Nom de domaine pointe vers l'IP du VPS
+
+### Etapes
 
 ```bash
-git clone <repository-url>
+# 1. Cloner le repo
+git clone https://github.com/votre-org/pey-consultants.git
 cd pey-consultants
 
-# Configurer les variables d'environnement
-cp backend/.env.example backend/.env
-cp frontend/.env.example frontend/.env
-# Modifier les valeurs dans les fichiers .env
+# 2. Configurer les variables d'environnement
+cp .env.example .env
+nano .env   # Modifier toutes les valeurs
 
-# Lancer
-docker-compose up -d
+# 3. Lancer les services
+docker compose -f docker-compose.prod.yml up -d
+
+# 4. Verifier que tout tourne
+docker compose -f docker-compose.prod.yml ps
+
+# 5. Creer le compte administrateur (premiere fois seulement)
+docker compose -f docker-compose.prod.yml exec backend python3 -c "
+from server import hash_password
+print(hash_password('VotreMotDePasse'))
+"
+# Puis inserer dans MongoDB via mongosh
 ```
 
-### Developpement local
+### Configurer SSL (Let's Encrypt)
 
-#### Backend
 ```bash
-cd backend
-python -m venv venv
-source venv/bin/activate
-pip install -r requirements.txt
-uvicorn server:app --reload --port 8001
+# Installer certbot
+apt install certbot python3-certbot-nginx
+
+# Obtenir le certificat
+certbot --nginx -d peyconsultants.ca -d www.peyconsultants.ca
 ```
 
-#### Frontend
+---
+
+## Mise a jour (deploiement continu)
+
+### La commande magique
+
 ```bash
-cd frontend
-yarn install
-yarn start
+./deploy.sh
 ```
 
-## Configuration
+C'est tout. Ce script :
+1. Pull le dernier code depuis Git
+2. Reconstruit **seulement** le backend et le frontend
+3. Recharge Nginx
+4. Verifie la sante des services
 
-### Variables d'environnement Backend (.env)
-```env
-MONGO_URL=mongodb://localhost:27017
-DB_NAME=pey_consultants
-JWT_SECRET=votre-secret-jwt-securise
-CORS_ORIGINS=https://votre-domaine.com
-RESEND_API_KEY=re_votre_cle
-SENDER_EMAIL=noreply@votredomaine.com
-STRIPE_API_KEY=sk_live_votre_cle
+**La base de donnees et les fichiers uploades ne sont JAMAIS touches.**
+
+### Mise a jour manuelle (si necessaire)
+
+```bash
+# Pull le code
+git pull origin main
+
+# Rebuild seulement backend + frontend (PAS MongoDB)
+docker compose -f docker-compose.prod.yml up -d --build --no-deps backend frontend
+
+# Recharger nginx (si config modifiee)
+docker compose -f docker-compose.prod.yml exec nginx nginx -s reload
 ```
 
-### Variables d'environnement Frontend (.env)
-```env
-REACT_APP_BACKEND_URL=https://votre-domaine.com
+### Quand faut-il toucher aux fichiers de config ?
+
+| Situation | Action |
+|---|---|
+| Mise a jour du code | `./deploy.sh` — rien d'autre |
+| Nouvelle variable d'environnement | Ajouter dans `.env` puis `docker compose restart backend` |
+| Nouveau service (ex: Redis) | Modifier `docker-compose.prod.yml` puis `docker compose up -d` |
+| Changement config Nginx | Modifier `nginx/default.conf` puis `docker compose exec nginx nginx -s reload` |
+
+---
+
+## Sauvegarde
+
+### Automatique (recommande)
+
+```bash
+# Ajouter au crontab (sauvegarde quotidienne a 2h du matin)
+crontab -e
+# Ajouter cette ligne :
+0 2 * * * cd /chemin/vers/pey-consultants && ./scripts/backup.sh >> /var/log/pey-backup.log 2>&1
 ```
 
-## Compte administrateur par defaut
+### Manuelle
 
-- **Courriel** : admin@peyconsultants.ca
-- **Mot de passe** : Admin123!
+```bash
+./scripts/backup.sh
+```
 
-> **Important** : Changez ce mot de passe en production!
+Les sauvegardes incluent : MongoDB, fichiers uploades, configuration. Retention : 30 jours.
+
+### Restauration
+
+```bash
+# Restaurer MongoDB depuis un backup
+tar -xzf /backups/pey-consultants/pey_backup_XXXXXXXX.tar.gz
+docker exec -i pey-mongodb mongorestore --drop \
+  --username $MONGO_ROOT_USER --password $MONGO_ROOT_PASSWORD \
+  --authenticationDatabase admin \
+  /backup/mongodb/
+```
+
+---
 
 ## Structure du projet
 
 ```
-/app
+pey-consultants/
 ├── backend/
-│   ├── server.py              # API principale FastAPI
-│   ├── config.py              # Configuration centralisee
-│   ├── database.py            # Connexion MongoDB
-│   ├── models/
-│   │   ├── academy_models.py  # Modeles PEY aCADemie
-│   │   ├── cms_models.py      # Modeles CMS
-│   │   ├── schemas.py         # Schemas portail client
-│   │   └── constants.py       # Enums et constantes
-│   ├── routers/
-│   │   ├── academy_router.py  # Routes aCADemie (admin + public)
-│   │   ├── cms_router.py      # Routes CMS (admin + public)
-│   │   └── search_router.py   # Recherche globale
-│   ├── utils/
-│   │   ├── auth.py            # Authentification JWT
-│   │   └── notifications.py   # Systeme de notifications
-│   ├── tests/                 # Tests pytest
-│   ├── scripts/               # Scripts d'initialisation
-│   └── requirements.txt
+│   ├── models/              # Modeles Pydantic
+│   ├── routers/             # Routes API (academy, cms, auth)
+│   ├── utils/               # Utilitaires (notifications, etc.)
+│   ├── scripts/             # Scripts (seed academy, etc.)
+│   ├── server.py            # Point d'entree FastAPI
+│   ├── requirements.prod.txt
+│   ├── Dockerfile.prod
+│   └── .env.example
 ├── frontend/
 │   ├── src/
-│   │   ├── components/
-│   │   │   ├── academy/       # OutlineEditor, TrainingPreview
-│   │   │   ├── layout/        # Navbar, Footer, Sidebar
-│   │   │   └── ui/            # Shadcn/UI components
-│   │   ├── pages/
-│   │   │   ├── public/        # Pages publiques
-│   │   │   ├── academy/       # Admin aCADemie
-│   │   │   ├── cms/           # Admin CMS
-│   │   │   ├── portal/        # Portail client
-│   │   │   └── auth/          # Connexion/Inscription
-│   │   ├── lib/               # API clients (api.js, cmsApi.js, academyApi.js)
-│   │   ├── context/           # AuthContext, ThemeContext
-│   │   └── App.js
-│   ├── package.json
-│   └── tailwind.config.js
-├── docker-compose.yml
-├── docker-compose.prod.yml
+│   │   ├── components/      # Composants reutilisables (UI, CMS, shared)
+│   │   ├── pages/           # Pages (academy, admin, auth, portal, public)
+│   │   ├── context/         # AuthContext
+│   │   └── lib/             # API clients, utils
+│   ├── public/              # Assets statiques (logo, favicon)
+│   ├── Dockerfile.prod
+│   ├── nginx.conf
+│   └── .env.example
+├── nginx/
+│   └── default.conf         # Config reverse proxy
+├── scripts/
+│   ├── init-mongo.js        # Initialisation MongoDB
+│   └── backup.sh            # Script de sauvegarde
+├── uploads/                  # Fichiers uploades (volume Docker)
+├── docker-compose.prod.yml   # Production
+├── deploy.sh                 # Script de mise a jour
+├── .env.example              # Template variables
+├── .gitignore
 └── README.md
 ```
 
-## API Endpoints
+---
 
-### Authentification
-- `POST /api/auth/login` - Connexion
-- `POST /api/auth/register` - Inscription
-- `GET /api/auth/me` - Profil
+## Variables d'environnement
 
-### CMS Public
-- `GET /api/public/settings` - Parametres du site
-- `GET /api/public/services` - Services
-- `GET /api/public/team` - Equipe
-- `GET /api/public/projects` - Projets
-- `GET /api/public/formations` - Formations CMS
+| Variable | Description | Ou la trouver |
+|---|---|---|
+| `MONGO_ROOT_USER` | Utilisateur admin MongoDB | Vous choisissez |
+| `MONGO_ROOT_PASSWORD` | Mot de passe admin MongoDB | Vous choisissez (fort!) |
+| `MONGO_DB_NAME` | Nom de la base de donnees | `pey_consultants` |
+| `JWT_SECRET` | Cle secrete pour les tokens | `openssl rand -hex 32` |
+| `CORS_ORIGINS` | Domaines autorises | `https://peyconsultants.ca` |
+| `PUBLIC_URL` | URL publique du site | `https://peyconsultants.ca` |
+| `RESEND_API_KEY` | Cle API Resend (emails) | https://resend.com/api-keys |
+| `SENDER_EMAIL` | Email d'envoi | Domaine verifie dans Resend |
+| `STRIPE_API_KEY` | Cle API Stripe (paiements) | https://dashboard.stripe.com/apikeys |
 
-### PEY aCADemie Public
-- `GET /api/public/academy/trainings` - Catalogue
-- `GET /api/public/academy/trainings/{slug}` - Detail formation
-- `GET /api/public/academy/categories` - Categories
-- `POST /api/public/academy/register` - Inscription + paiement
+---
 
-### PEY aCADemie Admin
-- `CRUD /api/academy/trainings` - Formations
-- `CRUD /api/academy/categories` - Categories
-- `CRUD /api/academy/instructors` - Instructeurs
-- `GET/PUT /api/academy/registrations` - Inscriptions
-- `GET/PUT /api/academy/settings` - Parametres
+## Commandes utiles
 
-### Portail Client
-- `CRUD /api/clients` - Clients
-- `CRUD /api/projects` - Projets
-- `POST /api/files/upload` - Televersement
-- `CRUD /api/messages` - Messagerie
-- `GET /api/search` - Recherche globale
+```bash
+# Voir les logs en temps reel
+docker compose -f docker-compose.prod.yml logs -f backend
 
-## Licence
+# Acceder au shell MongoDB
+docker exec -it pey-mongodb mongosh -u $MONGO_ROOT_USER -p $MONGO_ROOT_PASSWORD
 
-(c) 2026 PEY Consultants inc. Tous droits reserves.
+# Redemarrer un service specifique
+docker compose -f docker-compose.prod.yml restart backend
+
+# Voir l'utilisation des ressources
+docker stats
+
+# Nettoyer les anciennes images Docker (liberer de l'espace)
+docker system prune -f
+```
+
+---
+
+## Support
+
+Developpe et maintenu par **DG Solutions**.

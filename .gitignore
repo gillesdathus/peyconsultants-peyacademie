@@ -18,10 +18,13 @@ venv/
 .venv/
 *.egg-info/
 
-# === Environment files ===
-*.env
-*.env.*
-!*.env.example
+# === Environment files (CRITIQUE: ne jamais push les .env) ===
+.env
+backend/.env
+frontend/.env
+!.env.example
+!backend/.env.example
+!frontend/.env.example
 
 # === Build & Production ===
 /build
@@ -46,18 +49,14 @@ Thumbs.db
 /backend_test.py
 /memory/
 
-# === Uploads (user-generated content) ===
+# === Uploads (user-generated content — vit sur le VPS, pas dans Git) ===
 /uploads/
-/backend/storage/
 
 # === Archives & binaries ===
 *.zip
 *.tar.gz
 *.tar
 *.tgz
-*.pack
-*.deb
-*.dylib
 
 # === Emergent platform (dev environment) ===
 .emergent/
@@ -65,13 +64,3 @@ Thumbs.db
 # === Misc ===
 .cache/
 .ipynb_checkpoints/
-chainlit.md
-.chainlit
--e 
-# Environment files
-*.env
-*.env.*
--e 
-# Environment files
-*.env
-*.env.*

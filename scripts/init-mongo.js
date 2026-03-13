@@ -64,6 +64,20 @@ db.createCollection('messages');
 db.createCollection('message_attachments');
 db.createCollection('file_comments');
 db.createCollection('file_approvals');
+db.createCollection('invitations');
+
+// Academy (LMS)
+db.createCollection('academy_instructors');
+db.createCollection('academy_trainings');
+db.createCollection('academy_sessions');
+db.createCollection('academy_participants');
+db.createCollection('academy_registrations');
+db.createCollection('academy_certificates');
+db.createCollection('academy_settings');
+
+// CMS
+db.createCollection('cms_pages');
+db.createCollection('cms_media');
 
 print('Collections created successfully');
 
@@ -81,6 +95,21 @@ db.messages.createIndex({ client_id: 1, created_at: -1 });
 db.file_comments.createIndex({ file_id: 1 });
 db.file_approvals.createIndex({ file_id: 1 });
 db.evenements_fichier.createIndex({ created_at: -1 });
+db.invitations.createIndex({ id: 1 }, { unique: true });
+db.invitations.createIndex({ token: 1 }, { unique: true });
+db.invitations.createIndex({ email: 1 });
+
+// Academy indexes
+db.academy_instructors.createIndex({ slug: 1 }, { unique: true });
+db.academy_trainings.createIndex({ slug: 1 }, { unique: true });
+db.academy_sessions.createIndex({ course_id: 1 });
+db.academy_registrations.createIndex({ session_id: 1 });
+db.academy_registrations.createIndex({ participant_id: 1 });
+db.academy_certificates.createIndex({ registration_id: 1 });
+
+// CMS indexes
+db.cms_pages.createIndex({ slug: 1 }, { unique: true });
+db.cms_media.createIndex({ folder: 1 });
 
 print('Indexes created successfully');
 print('MongoDB initialization complete!');
