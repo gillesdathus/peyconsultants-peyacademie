@@ -1,0 +1,98 @@
+# === IDE & Editors ===
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# === Dependencies ===
+node_modules/
+.pnp
+.pnp.js
+.yarn/install-state.gz
+
+# === Python ===
+__pycache__/
+*.pyc
+*.pyo
+venv/
+.venv/
+*.egg-info/
+
+# === Environment files (CRITIQUE: ne jamais push les .env) ===
+.env
+backend/.env
+frontend/.env
+!.env.example
+!backend/.env.example
+!frontend/.env.example
+
+# === Build & Production ===
+/build
+dist/
+*.tsbuildinfo
+
+# === Logs ===
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+*.log
+
+# === System files ===
+.DS_Store
+Thumbs.db
+*.pem
+
+# === Testing & Development artifacts ===
+/coverage
+/test_reports/
+/test_result.md
+/backend_test.py
+/memory/
+
+# === Uploads (user-generated content — vit sur le VPS, pas dans Git) ===
+/uploads/
+
+# === Archives & binaries ===
+*.zip
+*.tar.gz
+*.tar
+*.tgz
+
+# === Emergent platform (dev environment) ===
+.emergent/
+
+# === Misc ===
+.cache/
+.ipynb_checkpoints/
+-e 
+# Environment files
+*.env
+*.env.*
+-e 
+# Environment files
+*.env
+*.env.*
+
+# env
+.env
+.env.*
+
+# uploads
+uploads/
+
+# python
+__pycache__/
+*.pyc
+
+# node
+node_modules/
+
+# logs
+*.log
+
+# docker volumes
+mongo_data
+uploads_data
+
+# backups
+*_backup

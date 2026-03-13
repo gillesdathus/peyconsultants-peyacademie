@@ -1,0 +1,128 @@
+{
+  "identity": {
+    "name": "PEY Consultants",
+    "tone": "Institutional, Professional, Sober, Credible",
+    "language": "fr-CA",
+    "archetype": "The Swiss & High-Contrast"
+  },
+  "typography": {
+    "primary_font": {
+      "name": "Barlow",
+      "usage": "Headings, Navigation, Big Numbers",
+      "weights": ["500", "600", "700"],
+      "cdn_import": "@import url('https://fonts.googleapis.com/css2?family=Barlow:wght@500;600;700&display=swap');"
+    },
+    "secondary_font": {
+      "name": "Inter",
+      "usage": "Body text, UI elements, Data tables",
+      "weights": ["400", "500"],
+      "cdn_import": "@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500&display=swap');"
+    }
+  },
+  "colors": {
+    "palette": {
+      "primary": {
+        "DEFAULT": "#0F2942",
+        "foreground": "#FFFFFF",
+        "description": "Deep Institutional Blue - Trust & Stability"
+      },
+      "secondary": {
+        "DEFAULT": "#334155",
+        "foreground": "#FFFFFF",
+        "description": "Anthracite Grey - Professionalism"
+      },
+      "accent": {
+        "DEFAULT": "#F97316",
+        "foreground": "#FFFFFF",
+        "description": "Safety Orange - Engineering nuance (Use sparingly for CTAs)"
+      },
+      "background": {
+        "DEFAULT": "#F8FAFC",
+        "paper": "#FFFFFF",
+        "description": "Clean Slate/White - Clarity"
+      },
+      "muted": {
+        "DEFAULT": "#F1F5F9",
+        "foreground": "#64748B"
+      }
+    },
+    "theme_strategy": "Light Mode Dominant (Professional/Paper-like). Dark mode reserved for specific high-contrast dashboards if requested, but default to Light."
+  },
+  "layout_strategies": {
+    "public_site": {
+      "grid_system": "Tetris Grid (Mode A)",
+      "spacing": "Generous (p-12 to p-24)",
+      "container_style": "Clean, sharp edges or minimal rounding (rounded-sm)",
+      "hero_style": "Immersive imagery with strong typography overlay"
+    },
+    "client_portal": {
+      "grid_system": "High Density Grid (Mode B)",
+      "spacing": "Compact (p-4 to p-6)",
+      "container_style": "Card-based, clear separation of data",
+      "navigation": "Sidebar layout for efficient file management"
+    }
+  },
+  "components": {
+    "buttons": {
+      "style": "Sharp or slightly rounded (rounded-md)",
+      "primary": "bg-primary text-white hover:bg-primary/90",
+      "secondary": "bg-white border border-input hover:bg-accent hover:text-accent-foreground"
+    },
+    "cards": {
+      "style": "Flat with subtle border (border-slate-200), minimal shadow (shadow-sm)",
+      "hover": "hover:border-primary/20 hover:shadow-md transition-all duration-300"
+    },
+    "inputs": {
+      "style": "bg-white border-slate-200 focus:ring-2 focus:ring-primary/20"
+    }
+  },
+  "visual_enhancers": {
+    "textures": "Subtle noise overlay on solid backgrounds to reduce digital flatness.",
+    "decorations": "Technical line drawings (SVG) as background patterns. Abstract blueprint motifs.",
+    "motion": "Micro-interactions on hover. Smooth fade-ins for page loads. No bouncing or playful physics."
+  },
+  "image_urls": {
+    "hero_backgrounds": [
+      {
+        "url": "https://images.unsplash.com/photo-1716037999044-98a8e85dfa1a?crop=entropy&cs=srgb&fm=jpg&q=85",
+        "description": "City view from top - Urban Engineering context",
+        "category": "hero"
+      },
+      {
+        "url": "https://images.unsplash.com/photo-1762448442388-131c0dbc5037?crop=entropy&cs=srgb&fm=jpg&q=85",
+        "description": "Construction crane against cloudy sky - Infrastructure",
+        "category": "hero"
+      }
+    ],
+    "about_section": [
+      {
+        "url": "https://images.unsplash.com/photo-1716037991590-c975184b37df?crop=entropy&cs=srgb&fm=jpg&q=85",
+        "description": "Female engineer with hard hat and blueprints",
+        "category": "team"
+      },
+      {
+        "url": "https://images.unsplash.com/photo-1768677903496-becc4be07258?crop=entropy&cs=srgb&fm=jpg&q=85",
+        "description": "Construction worker on rebar - On-site expertise",
+        "category": "projects"
+      }
+    ],
+    "placeholders": [
+      {
+        "url": "https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&q=80",
+        "description": "Modern corporate building low angle (Generic)",
+        "category": "general"
+      }
+    ]
+  },
+  "instructions_to_main_agent": {
+    "language_rule": "ALL user-facing text MUST be in French Canadian (fr-CA). Use terms like 'Courriel' instead of 'Email', 'Télécharger' for 'Download'.",
+    "auth_flow": "Implement JWT auth. Login page must be simple, centered, professional.",
+    "file_upload": "Use a drag-and-drop zone with clear dashed borders. Show file types allowed (PDF, DWG).",
+    "tables": "Use Shadcn Table component for file lists. Ensure columns are sortable.",
+    "accessibility": "Ensure contrast ratios are met. Use semantic HTML."
+  },
+  "universal_guidelines": {
+    "do_not_use": ["Gradients on text", "Rounded-full buttons (unless icon only)", "Playful emojis"],
+    "must_use": ["Breadcrumbs for portal navigation", "Loading skeletons for data fetching", "Toast notifications for actions"]
+  }
+}

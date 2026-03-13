@@ -1,0 +1,229 @@
+@import url('https://fonts.googleapis.com/css2?family=Barlow:wght@500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+body {
+    margin: 0;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", "Roboto", "Oxygen",
+        "Ubuntu", "Cantarell", "Fira Sans", "Droid Sans", "Helvetica Neue",
+        sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+h1, h2, h3, h4, h5, h6, .font-heading {
+    font-family: 'Barlow', sans-serif;
+}
+
+code {
+    font-family:
+        source-code-pro, Menlo, Monaco, Consolas, "Courier New", monospace;
+}
+
+/* PEY Consultants Brand Colors */
+:root {
+    --pey-gold: #FFD537;
+    --pey-gold-deep: #F9B438;
+    --pey-dark: #1D1D1B;
+    --pey-white: #FFFFFF;
+    --pey-gold-gradient: linear-gradient(135deg, #FFD537 0%, #F9B438 100%);
+}
+
+@layer base {
+    :root {
+        --background: 0 0% 98%;
+        --foreground: 0 0% 11%;
+        --card: 0 0% 100%;
+        --card-foreground: 0 0% 11%;
+        --popover: 0 0% 100%;
+        --popover-foreground: 0 0% 11%;
+        --primary: 47 100% 61%;
+        --primary-foreground: 0 0% 11%;
+        --secondary: 0 0% 11%;
+        --secondary-foreground: 0 0% 100%;
+        --muted: 40 20% 96%;
+        --muted-foreground: 0 0% 40%;
+        --accent: 43 95% 60%;
+        --accent-foreground: 0 0% 11%;
+        --destructive: 0 84% 60%;
+        --destructive-foreground: 0 0% 100%;
+        --border: 40 10% 90%;
+        --input: 40 10% 90%;
+        --ring: 47 100% 61%;
+        --chart-1: 47 100% 61%;
+        --chart-2: 43 95% 60%;
+        --chart-3: 0 0% 11%;
+        --chart-4: 142 71% 45%;
+        --chart-5: 0 84% 60%;
+        --radius: 0.5rem;
+    }
+
+    .dark {
+        --background: 222 47% 11%;
+        --foreground: 210 40% 98%;
+        --card: 222 47% 13%;
+        --card-foreground: 210 40% 98%;
+        --popover: 222 47% 13%;
+        --popover-foreground: 210 40% 98%;
+        --primary: 47 100% 61%;
+        --primary-foreground: 0 0% 11%;
+        --secondary: 217 33% 17%;
+        --secondary-foreground: 210 40% 98%;
+        --muted: 217 33% 17%;
+        --muted-foreground: 215 20% 65%;
+        --accent: 43 95% 55%;
+        --accent-foreground: 0 0% 11%;
+        --destructive: 0 62% 50%;
+        --destructive-foreground: 210 40% 98%;
+        --border: 217 33% 20%;
+        --input: 217 33% 20%;
+        --ring: 47 100% 61%;
+    }
+}
+
+@layer base {
+    * {
+        @apply border-border;
+    }
+    body {
+        @apply bg-background text-foreground;
+    }
+}
+
+/* Custom scrollbar - Gold accent */
+::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: #f5f5f4;
+}
+
+::-webkit-scrollbar-thumb {
+    background: #d4d4d4;
+    border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: #F9B438;
+}
+
+/* Animation utilities */
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes shimmer {
+    0% { background-position: -200% 0; }
+    100% { background-position: 200% 0; }
+}
+
+@keyframes pulse-gold {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(255, 213, 55, 0.4); }
+    50% { box-shadow: 0 0 0 8px rgba(255, 213, 55, 0); }
+}
+
+.animate-fadeIn {
+    animation: fadeIn 0.5s ease-out forwards;
+}
+
+.animate-shimmer {
+    animation: shimmer 2s infinite;
+    background: linear-gradient(90deg, #f5f5f4 25%, #e5e5e5 50%, #f5f5f4 75%);
+    background-size: 200% 100%;
+}
+
+.animate-pulse-gold {
+    animation: pulse-gold 2s infinite;
+}
+
+.animation-delay-100 { animation-delay: 100ms; }
+.animation-delay-200 { animation-delay: 200ms; }
+.animation-delay-300 { animation-delay: 300ms; }
+.animation-delay-400 { animation-delay: 400ms; }
+.animation-delay-500 { animation-delay: 500ms; }
+
+/* Drag and drop zone - Gold accent */
+.dropzone {
+    @apply border-2 border-dashed rounded-xl p-8 text-center transition-all duration-300;
+    border-color: #d4d4d4;
+    background: #fafafa;
+}
+
+.dropzone:hover {
+    border-color: #FFD537;
+    background: rgba(255, 213, 55, 0.05);
+}
+
+.dropzone.active {
+    border-color: #FFD537;
+    background: rgba(255, 213, 55, 0.1);
+    box-shadow: 0 0 0 4px rgba(255, 213, 55, 0.2);
+}
+
+/* Status badges */
+.status-en_attente {
+    @apply bg-amber-100 text-amber-800;
+}
+
+.status-approuve {
+    @apply bg-green-100 text-green-800;
+}
+
+.status-rejete {
+    @apply bg-red-100 text-red-800;
+}
+
+.status-revision {
+    @apply bg-blue-100 text-blue-800;
+}
+
+/* Gold gradient background pattern */
+.bg-gold-pattern {
+    background: linear-gradient(135deg, rgba(255, 213, 55, 0.05) 0%, rgba(249, 180, 56, 0.05) 100%);
+}
+
+/* Dark pattern for headers */
+.bg-dark-pattern {
+    background-color: #1D1D1B;
+    background-image: 
+        radial-gradient(circle at 25% 25%, rgba(255, 213, 55, 0.03) 0%, transparent 50%),
+        radial-gradient(circle at 75% 75%, rgba(249, 180, 56, 0.03) 0%, transparent 50%);
+}
+
+@layer base {
+    [data-debug-wrapper="true"] {
+        display: contents !important;
+    }
+
+    [data-debug-wrapper="true"] > * {
+        margin-left: inherit;
+        margin-right: inherit;
+        margin-top: inherit;
+        margin-bottom: inherit;
+        padding-left: inherit;
+        padding-right: inherit;
+        padding-top: inherit;
+        padding-bottom: inherit;
+        column-gap: inherit;
+        row-gap: inherit;
+        gap: inherit;
+        border-left-width: inherit;
+        border-right-width: inherit;
+        border-top-width: inherit;
+        border-bottom-width: inherit;
+        border-left-style: inherit;
+        border-right-style: inherit;
+        border-top-style: inherit;
+        border-bottom-style: inherit;
+        border-left-color: inherit;
+        border-right-color: inherit;
+        border-top-color: inherit;
+        border-bottom-color: inherit;
+    }
+}
