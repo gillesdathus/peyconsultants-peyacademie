@@ -834,6 +834,7 @@ async def register_for_training(data: RegistrationCreate, request: Request):
     total = float(price) * data.num_participants
 
     reg = data.dict()
+    reg["payment_method"] = "stripe"  # Stripe uniquement
     reg["status"] = RegistrationStatus.PENDING.value
     reg["payment_status"] = PaymentStatus.PENDING.value
     reg["amount_paid"] = 0.0
@@ -844,39 +845,27 @@ async def register_for_training(data: RegistrationCreate, request: Request):
     result = await db.academy_registrations.insert_one(reg)
     reg_id = str(result.inserted_id)
 
-    # Invoice payment mode
-    if data.payment_method == PaymentMethod.INVOICE:
-        await db.academy_registrations.update_one(
-            {"_id": ObjectId(reg_id)},
-            {"$set": {"status": RegistrationStatus.REGISTERED.value, "payment_status": PaymentStatus.INVOICE.value}}
-        )
-        return {"registration_id": reg_id, "status": "registered", "payment_method": "invoice", "message": "Inscription enregistree. Vous recevrez une facture par courriel."}
-
     if total <= 0:
         await db.academy_registrations.update_one(
             {"_id": ObjectId(reg_id)},
-            {"$set": {"status": RegistrationStatus.REGISTERED.value}}
+            {"$set": {"status": RegistrationStatus.REGISTERED.value, "payment_status": PaymentStatus.PAID.value}}
         )
-        return {"registration_id": reg_id, "status": "registered", "message": "Inscription enregistree."}
+        return {"registration_id": reg_id, "status": "registered", "message": "Inscription enregistree (formation gratuite)."}
 
-    # Stripe payment
+    # Stripe payment (seule methode acceptee)
+    from emergentintegrations.payments.stripe.checkout import StripeCheckout, CheckoutSessionRequest
+
+    settings = await db.academy_settings.find_one({"_id": "main"})
+    stripe_key = None
+    if settings and settings.get("stripe_settings", {}).get("secret_key"):
+        stripe_key = settings["stripe_settings"]["secret_key"]
+    if not stripe_key:
+        stripe_key = os.environ.get("STRIPE_API_KEY")
+    if not stripe_key:
+        await db.academy_registrations.delete_one({"_id": ObjectId(reg_id)})
+        raise HTTPException(503, "Le paiement en ligne n'est pas configure. Veuillez contacter l'administrateur.")
+
     try:
-        from emergentintegrations.payments.stripe.checkout import StripeCheckout, CheckoutSessionRequest
-
-        settings = await db.academy_settings.find_one({"_id": "main"})
-        stripe_key = None
-        if settings and settings.get("stripe_settings", {}).get("secret_key"):
-            stripe_key = settings["stripe_settings"]["secret_key"]
-        if not stripe_key:
-            stripe_key = os.environ.get("STRIPE_API_KEY")
-        if not stripe_key:
-            # Fallback to invoice if no stripe key
-            await db.academy_registrations.update_one(
-                {"_id": ObjectId(reg_id)},
-                {"$set": {"status": RegistrationStatus.REGISTERED.value, "payment_status": PaymentStatus.INVOICE.value}}
-            )
-            return {"registration_id": reg_id, "status": "registered", "payment_method": "invoice", "message": "Paiement en ligne non disponible. Vous recevrez une facture."}
-
         host_url = str(request.base_url).rstrip("/")
         webhook_url = f"{host_url}/api/webhook/stripe"
         stripe_checkout = StripeCheckout(api_key=stripe_key, webhook_url=webhook_url)
@@ -921,17 +910,10 @@ async def register_for_training(data: RegistrationCreate, request: Request):
 
         return {"registration_id": reg_id, "checkout_url": session.url, "session_id": session.session_id}
 
-    except ImportError:
-        logger.error("emergentintegrations not installed")
     except Exception as e:
         logger.error(f"Stripe error: {e}")
-
-    # Fallback to invoice
-    await db.academy_registrations.update_one(
-        {"_id": ObjectId(reg_id)},
-        {"$set": {"status": RegistrationStatus.REGISTERED.value, "payment_status": PaymentStatus.INVOICE.value}}
-    )
-    return {"registration_id": reg_id, "status": "registered", "payment_method": "invoice", "message": "Inscription enregistree. Vous recevrez une facture."}
+        await db.academy_registrations.delete_one({"_id": ObjectId(reg_id)})
+        raise HTTPException(500, f"Erreur lors de la creation du paiement: {str(e)}")
 
 
 @academy_public_router.get("/checkout-status/{session_id}")

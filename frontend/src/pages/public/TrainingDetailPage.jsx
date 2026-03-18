@@ -11,7 +11,7 @@ import { toast } from 'sonner';
 import {
   ArrowLeft, Clock, Users, MapPin, Loader2,
   BookOpen, GraduationCap, Target, ChevronRight, CheckCircle,
-  Globe, CreditCard, Send, Calendar, Video, Award, FileText, User,
+  Globe, CreditCard, Calendar, Video, Award, FileText, User,
 } from 'lucide-react';
 
 const modeLabel = { presentiel: 'Presentiel', distance: 'A distance (Teams)', hybride: 'Hybride' };
@@ -278,25 +278,10 @@ const TrainingDetailPage = () => {
                   </div>
                 )}
 
-                {/* Payment method */}
-                <div>
-                  <Label>Mode de paiement</Label>
-                  <div className="grid grid-cols-2 gap-3 mt-1">
-                    <button type="button" onClick={() => setForm({...form, payment_method: 'stripe'})}
-                      className={`p-3 rounded-lg border-2 text-center transition-all ${form.payment_method === 'stripe' ? 'border-[#F9B438] bg-[#F9B438]/5' : 'border-neutral-200 hover:border-neutral-300'}`}
-                      data-testid="payment-stripe">
-                      <CreditCard className="w-5 h-5 mx-auto mb-1 text-[#F9B438]" />
-                      <span className="text-xs font-medium">Carte de credit</span>
-                    </button>
-                    {(settings?.allow_invoice_payment !== false) && (
-                      <button type="button" onClick={() => setForm({...form, payment_method: 'invoice'})}
-                        className={`p-3 rounded-lg border-2 text-center transition-all ${form.payment_method === 'invoice' ? 'border-[#F9B438] bg-[#F9B438]/5' : 'border-neutral-200 hover:border-neutral-300'}`}
-                        data-testid="payment-invoice">
-                        <FileText className="w-5 h-5 mx-auto mb-1 text-[#F9B438]" />
-                        <span className="text-xs font-medium">Facture</span>
-                      </button>
-                    )}
-                  </div>
+                {/* Payment info */}
+                <div className="flex items-center gap-2 p-3 rounded-lg bg-blue-50 border border-blue-100" data-testid="payment-stripe-info">
+                  <CreditCard className="w-5 h-5 text-[#F9B438] flex-shrink-0" />
+                  <span className="text-sm text-neutral-600">Paiement securise par carte de credit (Stripe)</span>
                 </div>
 
                 <div><Label>Commentaires</Label><Textarea value={form.comments} onChange={e => setForm({...form, comments: e.target.value})} rows={2} placeholder="Questions ou besoins speciaux" /></div>
@@ -310,7 +295,7 @@ const TrainingDetailPage = () => {
                 <div className="flex gap-3">
                   <Button type="button" variant="outline" onClick={() => setShowForm(false)} className="flex-1">Annuler</Button>
                   <Button type="submit" disabled={submitting} className="flex-1" style={{background:'linear-gradient(135deg, #FFD537 0%, #F9B438 100%)', color:'#1D1D1B'}} data-testid="submit-registration">
-                    {submitting ? <Loader2 className="w-4 h-4 animate-spin" /> : <><Send className="w-4 h-4 mr-2" />{form.payment_method === 'stripe' ? 'Payer maintenant' : 'Envoyer inscription'}</>}
+                    {submitting ? <Loader2 className="w-4 h-4 animate-spin" /> : <><CreditCard className="w-4 h-4 mr-2" />Payer maintenant</>}
                   </Button>
                 </div>
               </form>

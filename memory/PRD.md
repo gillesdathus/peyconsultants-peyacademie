@@ -29,9 +29,12 @@ Moderniser le site web corporatif de PEY Consultants avec un CMS dynamique et un
 - Invitation clients par courriel avec token securise, association a un client existant, suivi statut (en attente/acceptee/annulee), renvoi, annulation (Mars 2026)
 
 ## Backlog
+- P0: LMS complet (videos, quiz, certificats automatiques) - audit en cours
 - P1: Ameliorations portail client
-- P2: LMS complet (videos, quiz, certificats automatiques)
 - P2: Chat temps reel, i18n, Migration S3
+
+## Changements recents
+- Mars 2026: Stripe comme seule methode de paiement (option facture retiree)
 
 ## Identifiants
 - Admin: admin@peyconsultants.ca / Admin123!

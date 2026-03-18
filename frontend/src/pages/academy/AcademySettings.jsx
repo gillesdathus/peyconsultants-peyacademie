@@ -89,12 +89,9 @@ const AcademySettings = () => {
         <Card>
           <CardHeader><CardTitle className="flex items-center gap-2"><CreditCard className="w-4 h-4 text-[#F9B438]" />Paiements</CardTitle></CardHeader>
           <CardContent className="space-y-4">
-            <div className="flex items-center gap-3 p-3 bg-blue-50 rounded-lg">
-              <input type="checkbox" checked={settings.allow_invoice_payment ?? true} onChange={e => setSettings({...settings, allow_invoice_payment: e.target.checked})} className="h-4 w-4" />
-              <div>
-                <Label className="cursor-pointer">Permettre le paiement par facture</Label>
-                <p className="text-xs text-neutral-500 mt-0.5">Les participants peuvent choisir de payer par facture plutot que par carte de credit</p>
-              </div>
+            <div className="p-3 bg-green-50 rounded-lg border border-green-100">
+              <p className="text-sm font-medium text-green-800">Stripe est la seule methode de paiement active</p>
+              <p className="text-xs text-green-600 mt-0.5">Tous les paiements sont traites de facon securisee via Stripe</p>
             </div>
             <div className="border-t pt-4">
               <h4 className="font-medium text-sm mb-3">Configuration Stripe</h4>
